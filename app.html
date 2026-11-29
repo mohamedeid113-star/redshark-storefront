@@ -678,7 +678,7 @@
           <div class="stat-sub" id="kpi-discounts-sub"></div>
         </div>
         <div class="stat-box" style="background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.2)">
-          <div class="stat-label">💳 ديون العملاء</div>
+          <div class="stat-label">💳 ديون الزبائن</div>
           <div class="stat-val" style="color:#b45309" id="kpi-debts">—</div>
           <div class="stat-sub" id="kpi-debts-sub"></div>
         </div>
@@ -704,7 +704,7 @@
 
       <!-- SUB-VIEW 1: INVOICES BREAKDOWN -->
       <div id="subview-invoices">
-        <input type="text" id="inv-search-inp" class="search-input" placeholder="🔍 تصفية برقم الفاتورة أو العميل..." oninput="filterInvoices()">
+        <input type="text" id="inv-search-inp" class="search-input" placeholder="🔍 تصفية برقم الفاتورة أو الزبون..." oninput="filterInvoices()">
         <div id="invoices-list-container">
           <div style="text-align:center;padding:20px;color:var(--text-muted)">جارِ تحميل الفواتير...</div>
         </div>
@@ -771,7 +771,7 @@
       <!-- SUB-VIEW: CUSTOMER DEBTS -->
       <div id="subview-debts" style="display:none">
         <div class="card">
-          <div class="card-title" style="margin-bottom:12px">💳 العملاء المدينون (الديون المستحقة)</div>
+          <div class="card-title" style="margin-bottom:12px">💳 الزبائن المدينون (الديون المستحقة)</div>
           <div id="debts-container"><div class="rpt-empty">…</div></div>
         </div>
       </div>
@@ -1422,7 +1422,7 @@
       setText('kpi-discounts', t.discounts != null ? money(t.discounts) : '—');
       setText('kpi-discounts-sub', t.gifts_cost ? L('هدايا/تالف: ', 'Gifts/damaged: ') + money(t.gifts_cost) : '');
       setText('kpi-debts', rep.debtors ? money(rep.debtors.total) : '—');
-      setText('kpi-debts-sub', rep.debtors ? `${rep.debtors.count} ${L('عميل', 'customers')}` : L('متاح عبر سيرفر المحل', 'via shop server'));
+      setText('kpi-debts-sub', rep.debtors ? `${rep.debtors.count} ${L('زبون', 'customers')}` : L('متاح عبر سيرفر المحل', 'via shop server'));
       setText('kpi-stock', rep.stock ? money(rep.stock.value_cost) : '—');
       setText('kpi-stock-sub', rep.stock ? `${rep.stock.low_count} ${L('صنف ناقص', 'low items')}` : L('متاح عبر سيرفر المحل', 'via shop server'));
 
@@ -1519,7 +1519,7 @@
             </div>
             <div class="inv-body">
               <div>
-                <div style="color:var(--text-muted);font-size:0.75rem">${esc(inv.customer_name || L('عميل عابر', 'Walk-in'))} • ${esc(cashier)}</div>
+                <div style="color:var(--text-muted);font-size:0.75rem">${esc(inv.customer_name || L('زبون عابر', 'Walk-in'))} • ${esc(cashier)}</div>
                 <div style="font-size:0.7rem;color:var(--text-muted)">⏰ ${when} | ${L('ربح', 'Profit')}: <strong style="color:#059669">${money(profit)}</strong> (${margin}%)${disc ? ` | ${L('خصم', 'Disc.')}: ${money(disc)}` : ''}</div>
               </div>
               <div class="inv-price">${money(total)}</div>
@@ -1576,7 +1576,7 @@
             <span class="rpt-num">${money(payments[k].sales)}<small>${payments[k].count} ${L('فاتورة', 'inv.')} • ${pct(payments[k].sales, totalSales).toFixed(0)}%</small></span>
           </div>
           ${bar(payments[k].sales, totalSales, k === 'credit' ? 'amber' : k === 'card' ? 'purple' : 'green')}
-        </div>`).join('') + `<div class="rpt-sub" style="margin-top:8px">${L('📒 "دين (آجل)" = مبيعات على حساب العميل لم تُقبض بعد.', '📒 "Credit" = sales on the customer\'s account, not collected yet.')}</div>`);
+        </div>`).join('') + `<div class="rpt-sub" style="margin-top:8px">${L('📒 "دين (آجل)" = مبيعات على حساب الزبون لم تُقبض بعد.', '📒 "Credit" = sales on the customer\'s account, not collected yet.')}</div>`);
     }
 
     function renderTopItems(counts) {
@@ -1641,19 +1641,19 @@
     }
 
     function renderDebts(debtors) {
-      if (!debtors) { setHtml('debts-container', `<div class="rpt-empty">${L('ديون العملاء متاحة عند الاتصال بسيرفر المحل (الرابط المباشر).', 'Customer debts are available through the shop\'s own server (direct link).')}</div>`); return; }
+      if (!debtors) { setHtml('debts-container', `<div class="rpt-empty">${L('ديون الزبائن متاحة عند الاتصال بسيرفر المحل (الرابط المباشر).', 'Customer debts are available through the shop\'s own server (direct link).')}</div>`); return; }
       const head = `
         <div class="rpt-summary">
           <div><b style="color:#b45309">${money(debtors.total)}</b><span>${L('إجمالي الديون المستحقة', 'Total owed to you')}</span></div>
-          <div><b>${debtors.count}</b><span>${L('عميل مدين', 'customers owing')}</span></div>
+          <div><b>${debtors.count}</b><span>${L('زبون مدين', 'customers owing')}</span></div>
         </div>
-        ${debtors.customer_credit > 0.009 ? `<div class="rpt-sub" style="margin-bottom:8px">${L('رصيد دائن للعملاء (دفعات مقدمة)', 'Customer credit (prepaid)')}: <strong>${money(debtors.customer_credit)}</strong></div>` : ''}`;
+        ${debtors.customer_credit > 0.009 ? `<div class="rpt-sub" style="margin-bottom:8px">${L('رصيد دائن للزبائن (دفعات مقدمة)', 'Customer credit (prepaid)')}: <strong>${money(debtors.customer_credit)}</strong></div>` : ''}`;
       if (!debtors.list || !debtors.list.length) { setHtml('debts-container', head + `<div class="rpt-empty">${L('لا توجد ديون مستحقة 🎉', 'Nobody owes money 🎉')}</div>`); return; }
       setHtml('debts-container', head + debtors.list.map(c => `
         <div class="rpt-row">
           <div><div class="rpt-name">${esc(c.name)}</div>${c.phone ? `<div class="rpt-sub">📞 <a href="tel:${esc(c.phone)}" style="color:inherit">${esc(c.phone)}</a></div>` : ''}</div>
           <span class="rpt-num" style="color:#b45309">${money(c.balance)}</span>
-        </div>`).join('') + (debtors.count > debtors.list.length ? `<div class="rpt-sub" style="text-align:center;margin-top:6px">+${debtors.count - debtors.list.length} ${L('عميل آخر', 'more')}</div>` : ''));
+        </div>`).join('') + (debtors.count > debtors.list.length ? `<div class="rpt-sub" style="text-align:center;margin-top:6px">+${debtors.count - debtors.list.length} ${L('زبون آخر', 'more')}</div>` : ''));
     }
 
     function renderStock(stock) {
@@ -2077,12 +2077,12 @@
       'متصل لحظياً بالكاشير': 'Live with the cashier',
       '📊 تقارير المبيعات الصافية': '📊 Sales reports',
       '💰 إجمالي المبيعات': '💰 Total sales', '📈 صافي الربح': '📈 Net profit', '🏷️ إجمالي التكلفة (COGS)': '🏷️ Total cost (COGS)', '🧾 عدد الفواتير': '🧾 Invoices',
-      '↩️ المرتجعات': '↩️ Returns', '🏷️ الخصومات': '🏷️ Discounts', '💳 ديون العملاء': '💳 Customer debts', '📦 قيمة المخزون': '📦 Stock value',
+      '↩️ المرتجعات': '↩️ Returns', '🏷️ الخصومات': '🏷️ Discounts', '💳 ديون الزبائن': '💳 Customer debts', '📦 قيمة المخزون': '📦 Stock value',
       '🧾 الفواتير': '🧾 Invoices', '📈 الأيام والساعات': '📈 Days & hours', '💵 طرق الدفع': '💵 Payments', '🏆 الأكثر مبيعاً': '🏆 Top items',
       '📂 التصنيفات': '📂 Categories', '👤 الكاشير': '👤 Cashiers', '🏪 الفروع': '🏪 Branches', '💳 الديون': '💳 Debts', '📦 المخزون': '📦 Stock',
       '🏆 الأصناف الأكثر طلباً ومبيعاً': '🏆 Best-selling items', '👤 مبيعات الكاشير والبائعين': '👤 Sales by cashier', '📂 مبيعات الأقسام والتصنيفات': '📂 Sales by category',
       '📈 المبيعات حسب اليوم': '📈 Sales by day', '⏰ أوقات الذروة (حسب الساعة)': '⏰ Peak hours', '💵 المبيعات حسب طريقة الدفع': '💵 Sales by payment method',
-      '🏪 مقارنة الفروع': '🏪 Branch comparison', '💳 العملاء المدينون (الديون المستحقة)': '💳 Customers who owe money', '📦 قيمة المخزون والأصناف الناقصة': '📦 Stock value & low stock',
+      '🏪 مقارنة الفروع': '🏪 Branch comparison', '💳 الزبائن المدينون (الديون المستحقة)': '💳 Customers who owe money', '📦 قيمة المخزون والأصناف الناقصة': '📦 Stock value & low stock',
       '💵 رصيد الصندوق ودرج الكاشير المالي': '💵 Cash drawers', '📷 ماسح الباركود وفحص السعر والمخزون': '📷 Barcode scanner – price & stock',
       'تعديل المخزون المباشر:': 'Adjust stock:', '💾 حفظ وتحديث الكاشير': '💾 Save to the POS',
       '📦 أصناف المتجر والمخزون': '📦 Items & stock', '📋 طلبات التوصيل الأونلاين الواردة': '📋 Online delivery orders',
@@ -2093,7 +2093,7 @@
       '📥 تنزيل وتثبيت التطبيق على هاتفك': '📥 Install the app on your phone', 'وصول فوري من شاشة الموبايل بدون متصفح': 'Open it from your home screen', '⚡ تنزيل وتثبيت الآن': '⚡ Install now'
     };
     const STATIC_PH_EN = {
-      '🔍 تصفية برقم الفاتورة أو العميل...': '🔍 Filter by invoice number or customer…',
+      '🔍 تصفية برقم الفاتورة أو الزبون...': '🔍 Filter by invoice number or customer…',
       'أو اكتب الباركود يدوياً واضغط Enter...': 'Or type the barcode and press Enter…',
       '🔍 بحث عن صنف بالاسم أو الباركود...': '🔍 Search an item by name or barcode…'
     };

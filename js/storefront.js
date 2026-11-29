@@ -2064,8 +2064,8 @@ const Storefront = (() => {
         'preparing': { step: 2, label: '👨‍🍳 جاري التجهيز', color: '#3b82f6', desc: 'يقوم فريق المتجر بتجهيز محتويات طلبك الآن' },
         'out_for_delivery': { step: 3, label: '🛵 مع مندوب التوصيل', color: '#8b5cf6', desc: 'طلبك في الطريق إليك الآن مع مندوب التوصيل' },
         'delivering': { step: 3, label: '🛵 مع مندوب التوصيل', color: '#8b5cf6', desc: 'طلبك في الطريق إليك الآن مع مندوب التوصيل' },
-        'completed': { step: 4, label: '✅ تم التسليم بنجاح', color: '#10b981', desc: 'تم تسليم الطلب للعميل بنجاح، شكراً لتسوقكم معنا!' },
-        'delivered': { step: 4, label: '✅ تم التسليم بنجاح', color: '#10b981', desc: 'تم تسليم الطلب للعميل بنجاح، شكراً لتسوقكم معنا!' },
+        'completed': { step: 4, label: '✅ تم التسليم بنجاح', color: '#10b981', desc: 'تم تسليم الطلب للزبون بنجاح، شكراً لتسوقكم معنا!' },
+        'delivered': { step: 4, label: '✅ تم التسليم بنجاح', color: '#10b981', desc: 'تم تسليم الطلب للزبون بنجاح، شكراً لتسوقكم معنا!' },
         'cancelled': { step: 0, label: '❌ تم الإلغاء', color: '#ef4444', desc: 'تم إلغاء هذا الطلب' }
       };
 
@@ -2083,7 +2083,7 @@ const Storefront = (() => {
           '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">' +
             '<div>' +
               '<div style="font-size:1.08rem; font-weight:900; color:var(--text-main);">#' + (ord.order_number || ord.id.slice(0,8)) + '</div>' +
-              '<div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">' + dateStr + ' • ' + (ord.customer_name || 'عميل') + '</div>' +
+              '<div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">' + dateStr + ' • ' + (ord.customer_name || 'زبون') + '</div>' +
             '</div>' +
             '<span style="background:' + st.color + '15; color:' + st.color + '; border:1.5px solid ' + st.color + '40; font-size:0.82rem; font-weight:900; padding:4px 12px; border-radius:20px;">' +
               st.label +
