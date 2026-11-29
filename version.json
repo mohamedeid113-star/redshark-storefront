@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.162",
-  "build": 250,
-  "releaseDate": "2026-11-28",
-  "description": "Online store: products and categories you show or hide now update on customers' open store pages and installed apps without a reload; fixed the store (and POS sync) endlessly re-downloading the whole catalogue from the shop server. Restart the POS once after updating.",
+  "version": "1.4.163",
+  "build": 251,
+  "releaseDate": "2026-11-29",
+  "description": "Invoice Designer: edit the real A4 invoice and 80mm receipt right on the preview (move, resize, hide, add text / QR codes / pictures, reword any label). Real scannable QR codes (online store, WhatsApp, invoice, any link). Arabic: customer is now الزبون. Security: names typed by customers always shown as text.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
