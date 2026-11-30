@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.163",
-  "build": 251,
-  "releaseDate": "2026-11-29",
-  "description": "Invoice Designer: edit the real A4 invoice and 80mm receipt right on the preview (move, resize, hide, add text / QR codes / pictures, reword any label). Real scannable QR codes (online store, WhatsApp, invoice, any link). Arabic: customer is now الزبون. Security: names typed by customers always shown as text.",
+  "version": "1.4.164",
+  "build": 252,
+  "releaseDate": "2026-11-30",
+  "description": "Invoice Designer: drag the corners to resize any part with the mouse, and move or resize each label and value on its own. Edit the real A4 invoice and 80mm receipt right on the preview (add text / QR codes / pictures, reword any label).",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
