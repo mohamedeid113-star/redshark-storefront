@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.166",
-  "build": 254,
+  "version": "1.4.167",
+  "build": 255,
   "releaseDate": "2026-12-01",
-  "description": "Invoice Designer fixes: moved parts stay in place whatever the number of items, the store QR code prints every time, empty QR codes / texts stay visible in the designer so they can be fixed, test print uses the right paper, resizing works on every part.",
+  "description": "Invoice Designer: saved designs to switch between, item columns (names, prices, quantities…) can be moved and sized for all rows, a warning before leaving unsaved changes, and keyboard shortcuts everywhere. Restaurant report: sales by channel week by week. Payroll leave days and other fixes.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
