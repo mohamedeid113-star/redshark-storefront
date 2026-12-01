@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.164",
-  "build": 252,
-  "releaseDate": "2026-11-30",
-  "description": "Invoice Designer: drag the corners to resize any part with the mouse, and move or resize each label and value on its own. Edit the real A4 invoice and 80mm receipt right on the preview (add text / QR codes / pictures, reword any label).",
+  "version": "1.4.165",
+  "build": 253,
+  "releaseDate": "2026-12-01",
+  "description": "Invoice Designer: corners now resize the whole box (not only its content), side dots change only the width, and every label and value shows its own outline so each can be moved and sized on its own.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
