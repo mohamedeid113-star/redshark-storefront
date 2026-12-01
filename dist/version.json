@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.165",
-  "build": 253,
+  "version": "1.4.166",
+  "build": 254,
   "releaseDate": "2026-12-01",
-  "description": "Invoice Designer: corners now resize the whole box (not only its content), side dots change only the width, and every label and value shows its own outline so each can be moved and sized on its own.",
+  "description": "Invoice Designer fixes: moved parts stay in place whatever the number of items, the store QR code prints every time, empty QR codes / texts stay visible in the designer so they can be fixed, test print uses the right paper, resizing works on every part.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
