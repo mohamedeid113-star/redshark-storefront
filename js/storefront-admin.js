@@ -20,6 +20,14 @@ const Admin = (() => {
   const $ = (id) => document.getElementById(id);
   const L = (en, ar) => (S.lang === 'ar' ? ar : en);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // delivery address with the customer's map pin (Google Maps link) as a link to open
+  const MAP_RE = /https?:\/\/(?:www\.)?(?:maps\.google\.com|google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)[^\s]*/i;
+  const addrHtml = (a) => {
+    const s = String(a || ''); const m = s.match(MAP_RE);
+    if (!m) return esc(s || '—');
+    const text = s.replace(m[0], '').replace(/📍\s*$/u, '').trim();
+    return `${esc(text)} <a href="${esc(m[0])}" target="_blank" rel="noopener" style="font-weight:800;white-space:nowrap">🗺️ ${L('Open map', 'فتح الخريطة')}</a>`;
+  };
   const num = (v, d = 0) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
   const money = (v) => '$' + num(v).toFixed(2);
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -364,6 +372,7 @@ const Admin = (() => {
     setVal('dl-min', num(t.min_order));
     setVal('dl-rate', num(t.currency_lbp_rate, 89500));
     setChecked('dl-pickup', b.allow_pickup === true);
+    setVal('dl-mappin', ['optional', 'required'].includes(b.map_pin) ? b.map_pin : 'off');
     setChecked('dl-hours-on', !!(S.hours && S.hours.enabled));
     setChecked('bn-active', b.active !== false);
     setChecked('an-active', !!S.announcement.active);
@@ -410,6 +419,7 @@ const Admin = (() => {
       category_images: S.catImages,
       delivery_zones: zones,
       allow_pickup: checked('dl-pickup'),
+      map_pin: ['optional', 'required'].includes(val('dl-mappin')) ? val('dl-mappin') : 'off',
       opening_hours: S.hours || defaultHours(),
       show_header_badges: checked('pf-badges'),
       brand
@@ -654,7 +664,7 @@ const Admin = (() => {
                 ${phone ? `<a class="btn btn-sm" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">📞 ${esc(phone)}</a><button class="btn btn-sm btn-wa" onclick="Admin.waCustomer('${esc(id)}')">💬 WhatsApp</button>` : ''}
               </div>
               <div class="lbl">${L('Address', 'العنوان')}</div>
-              <div style="margin-bottom:10px">${esc(o.delivery_address || '—')}</div>
+              <div style="margin-bottom:10px">${addrHtml(o.delivery_address)}</div>
               ${o.notes && !notesOf(o).source ? `<div class="lbl">${L('Notes', 'ملاحظات')}</div><div style="margin-bottom:10px">${esc(o.notes)}</div>` : ''}
             </div>
             <div>
@@ -718,7 +728,7 @@ const Admin = (() => {
         <div style="font-size:15px;font-weight:bold;text-align:center">${L('Online order', 'طلب أونلاين')} #${esc(o.order_number)}</div>
         <div>${fmtTime(o.created_at)}</div>
         <div><b>${L('Customer', 'الزبون')}:</b> ${esc(o.customer_name)} — ${esc(o.customer_phone)}</div>
-        <div><b>${L('Address', 'العنوان')}:</b> ${esc(o.delivery_address || '—')}</div>
+        <div><b>${L('Address', 'العنوان')}:</b> ${addrHtml(o.delivery_address)}</div>
         ${o.notes && !notesOf(o).source ? `<div><b>${L('Notes', 'ملاحظات')}:</b> ${esc(o.notes)}</div>` : ''}
       </div>
       <table style="width:100%;border-collapse:collapse">${items.map(it => `<tr><td style="padding:2px 0">${esc(num(it.quantity || it.qty, 1))} × ${esc(itemName(it))}</td><td style="text-align:end">${money(num(it.total_price) || num(it.unit_price || it.price) * num(it.quantity || it.qty, 1))}</td></tr>`).join('')}</table>

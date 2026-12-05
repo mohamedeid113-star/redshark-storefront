@@ -392,6 +392,12 @@ const Storefront = (() => {
         navigator.serviceWorker.addEventListener('controllerchange', () => applyDynamicManifest(_tenant, _tenant.slug || slug), { once: true });
       }
       try { setupCheckoutOptions(); } catch (e) { console.warn('[Storefront] checkout options', e); }
+      // location pin (shop setting, off by default) and the live order status page (?track=<order>)
+      if (window.StoreX) {
+        try { StoreX.configure({ mode: storeCfg().mapPin, ar: _currentLang === 'ar', shopKey: _tenant.id }); StoreX.setPickup(isPickup()); } catch (e) { console.warn('[Storefront] location pin', e); }
+        const trackNo = new URLSearchParams(window.location.search).get('track');
+        if (trackNo && /^[A-Za-z0-9_-]{3,40}$/.test(trackNo)) setTimeout(() => openOrderStatus(trackNo), 300);
+      }
 
       document.title = _tenant.shop_name || document.title;
       _saveBrandCache(_tenant);
@@ -1348,7 +1354,8 @@ const Storefront = (() => {
     try { b = raw && String(raw).trim().startsWith('{') ? JSON.parse(raw) : {}; } catch (e) { b = {}; }
     const zones = (Array.isArray(b.delivery_zones) ? b.delivery_zones : []).filter(z => z && z.name)
       .map(z => ({ name: String(z.name), fee: Math.max(0, parseFloat(z.fee) || 0), min: Math.max(0, parseFloat(z.min) || 0) }));
-    const cfg = { zones, pickup: b.allow_pickup === true, hours: (b.opening_hours && b.opening_hours.enabled) ? b.opening_hours : null };
+    const cfg = { zones, pickup: b.allow_pickup === true, hours: (b.opening_hours && b.opening_hours.enabled) ? b.opening_hours : null,
+      mapPin: ['optional', 'required'].includes(b.map_pin) ? b.map_pin : 'off' };
     _cfgCache = { raw, cfg };
     return cfg;
   }
@@ -1369,6 +1376,10 @@ const Storefront = (() => {
     return parseFloat(_tenant?.min_order) || 0;
   }
   function addressWithZone(address) {
+    const a = _addressWithZone(address);
+    return window.StoreX ? StoreX.withPin(a, isPickup()) : a;
+  }
+  function _addressWithZone(address) {
     if (isPickup()) return (_currentLang === 'ar' ? '[استلام من المحل / Pickup] ' : '[Pickup / استلام من المحل] ') + String(address || '').trim();
     const z = selectedZone();
     return z ? `[${z.name}] ${String(address || '').trim()}` : address;
@@ -1414,6 +1425,8 @@ const Storefront = (() => {
     const ar = _currentLang === 'ar';
     if (!isOpenNow()) return (ar ? '🕒 المتجر مغلق الآن ولا يستقبل الطلبات. ' : '🕒 The store is closed and not taking orders right now. ') + nextOpeningText();
     if (hasChoices() && !isPickup() && !selectedZone() && storeCfg().zones.length) return ar ? 'يرجى اختيار منطقة التوصيل' : 'Please choose your delivery area';
+    const pinBlock = window.StoreX ? StoreX.blockReason(isPickup()) : '';
+    if (pinBlock) return pinBlock;
     const min = currentMinOrder();
     if (min > 0 && subtotal < min) return ar ? `الحد الأدنى للطلب $${min.toFixed(2)} — أضف $${(min - subtotal).toFixed(2)} بعد` : `Minimum order is $${min.toFixed(2)} — add $${(min - subtotal).toFixed(2)} more`;
     return null;
@@ -1437,6 +1450,7 @@ const Storefront = (() => {
     try { localStorage.setItem('rs_sf_zone_' + (_tenant && _tenant.id), val || ''); } catch (e) { }
     document.querySelectorAll('.sf-zone-select').forEach(s => { if (s.value !== val) s.value = val; });
     const pick = val === PICKUP;
+    if (window.StoreX) { try { StoreX.setPickup(pick); } catch (e) { } }
     ['side', 'modal'].forEach(p => { const a = document.getElementById(p + '-checkout-address'); if (a) a.placeholder = pick ? (_currentLang === 'ar' ? 'اختياري عند الاستلام' : 'Optional for pickup') : (_currentLang === 'ar' ? 'المدينة، الشارع، البناية...' : 'City, street, building...'); });
     updateLiveCart();
   }
@@ -1619,6 +1633,18 @@ const Storefront = (() => {
     document.getElementById('success-order-number').textContent = orderNum;
     document.getElementById('success-order-total').textContent = `$${total.toFixed(2)}`;
     document.getElementById('success-modal').classList.add('open');
+    // follow the order on its live status page
+    const sheet = document.querySelector('#success-modal .modal-sheet');
+    if (sheet && window.StoreX) {
+      let b = document.getElementById('btn-follow-order');
+      if (!b) { b = document.createElement('button'); b.id = 'btn-follow-order'; b.className = 'btn-checkout-whatsapp sfx-track-btn'; sheet.appendChild(b); }
+      b.innerHTML = `<span>📍</span><span>${_currentLang === 'ar' ? 'تابع طلبك خطوة بخطوة' : 'Follow your order'}</span>`;
+      b.onclick = () => { closeSuccessModal(); try { history.replaceState(null, '', StoreX.trackUrl(orderNum)); } catch (e) { } openOrderStatus(orderNum); };
+    }
+  }
+  function openOrderStatus(orderNum) {
+    if (!window.StoreX || !_tenant) return;
+    StoreX.openStatus(orderNum, { tenant: _tenant, api: StorefrontAPI, ar: _currentLang === 'ar', whatsapp: shopWhatsApp() });
   }
 
   function closeSuccessModal() {
@@ -1669,6 +1695,7 @@ const Storefront = (() => {
 
   function applyLang(lang) {
     _currentLang = lang;
+    if (window.StoreX) { try { StoreX.setLang(lang === 'ar'); } catch (e) { } }
     localStorage.setItem('rs_lang', lang);
     document.documentElement.setAttribute('lang', lang);
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');

@@ -1305,6 +1305,13 @@
     // ── helpers ──
     const L = (ar, en) => (_currentLang === 'ar' ? ar : en);
     function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    // address with the customer's map pin as a link (Google Maps); the rest is plain text
+    function mapAddr(v) {
+      const s = String(v || '');
+      const m = s.match(/https?:\/\/(?:www\.)?(?:maps\.google\.com|google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)[^\s]*/i);
+      if (!m) return esc(s);
+      return esc(s.replace(m[0], '').replace(/📍\s*$/u, '').trim()) + ' <a href="' + esc(m[0]) + '" target="_blank" rel="noopener" style="font-weight:800">🗺️ ' + L('الخريطة', 'Map') + '</a>';
+    }
     // Amounts arrive in the shop's MAIN currency (POS setting currency_1). A shop that sells in
     // LBP must not see them with a "$" (and multiplied again by the rate as "LBP").
     function _rate() { return parseFloat((_tenant && _tenant.currency_lbp_rate) || 89500) || 89500; }
@@ -2025,8 +2032,8 @@
             <span class="badge" style="background:rgba(37,99,235,0.12);color:var(--primary);text-transform:capitalize">${o.order_status}</span>
           </div>
 
-          <div style="font-size:0.85rem;font-weight:800">${o.customer_name} • ${o.customer_phone || ''}</div>
-          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px">📍 ${o.delivery_address || L('توصيل محلي', 'Local delivery')}</div>
+          <div style="font-size:0.85rem;font-weight:800">${esc(o.customer_name)} • ${esc(o.customer_phone || '')}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px">📍 ${mapAddr(o.delivery_address) || L('توصيل محلي', 'Local delivery')}</div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border)">
             <div style="font-weight:900;font-size:1.1rem">${money(o.total||0)}</div>

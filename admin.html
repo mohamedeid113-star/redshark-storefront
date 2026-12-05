@@ -485,6 +485,15 @@
             <div class="card-head"><div><h3 data-en="Delivery areas" data-ar="مناطق التوصيل">مناطق التوصيل</h3><p data-en="Optional. The customer picks an area and its fee and minimum apply." data-ar="اختياري. يختار الزبون منطقته وتُطبّق أجرتها وحدّها الأدنى.">اختياري. يختار الزبون منطقته وتُطبّق أجرتها وحدّها الأدنى.</p></div><button class="btn btn-sm btn-primary" onclick="Admin.addZone()">➕ <span data-en="Add area" data-ar="إضافة منطقة">إضافة منطقة</span></button></div>
             <div id="dl-zones"></div>
             <div class="toggle-row" style="margin-top:6px"><div><b data-en="Allow pickup from the shop" data-ar="السماح بالاستلام من المحل">السماح بالاستلام من المحل</b><small data-en="No delivery fee; the customer collects the order." data-ar="بدون أجرة توصيل؛ يستلم الزبون الطلب بنفسه.">بدون أجرة توصيل؛ يستلم الزبون الطلب بنفسه.</small></div><label class="switch"><input type="checkbox" id="dl-pickup" onchange="Admin.dirty()"><span></span></label></div>
+            <div class="field" style="margin-top:12px">
+              <label data-en="Customer location on a map" data-ar="موقع الزبون على الخريطة">موقع الزبون على الخريطة</label>
+              <select id="dl-mappin" class="input" style="max-width:360px" onchange="Admin.dirty()">
+                <option value="off" data-en="Off" data-ar="غير مفعّل">غير مفعّل</option>
+                <option value="optional" data-en="Optional — the customer may pin the location" data-ar="اختياري — يمكن للزبون تحديد موقعه">اختياري — يمكن للزبون تحديد موقعه</option>
+                <option value="required" data-en="Required for every delivery" data-ar="إلزامي لكل طلب توصيل">إلزامي لكل طلب توصيل</option>
+              </select>
+              <small data-en="The customer drops a pin on a map at checkout. Its Google Maps link is added to the delivery address, and the POS prints it as a QR code for the driver." data-ar="يحدد الزبون موقعه على الخريطة عند الطلب. يُضاف رابط Google Maps إلى عنوان التوصيل، ويطبعه الكاشير كرمز QR للسائق.">يحدد الزبون موقعه على الخريطة عند الطلب. يُضاف رابط Google Maps إلى عنوان التوصيل، ويطبعه الكاشير كرمز QR للسائق.</small>
+            </div>
           </div>
           <div class="card">
             <div class="card-head"><div><h3 data-en="Opening hours" data-ar="أوقات العمل">أوقات العمل</h3><p data-en="Outside these hours customers can browse but cannot place orders. Lebanon time." data-ar="خارج هذه الأوقات يمكن التصفح ولا يمكن الطلب. بتوقيت لبنان.">خارج هذه الأوقات يمكن التصفح ولا يمكن الطلب. بتوقيت لبنان.</p></div><label class="switch"><input type="checkbox" id="dl-hours-on" onchange="Admin.renderHours();Admin.dirty()"><span></span></label></div>
@@ -638,7 +647,7 @@
   <div id="print-area"></div>
 
   <script src="js/supabase-client.js"></script>
-  <script src="js/storefront-admin.js?v=4.0"></script>
+  <script src="js/storefront-admin.js?v=4.1"></script>
 </body>
 
 </html>

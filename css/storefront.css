@@ -2235,3 +2235,45 @@ html, body {
 :root[data-shop-brand] .carousel-slide {
   background: linear-gradient(135deg, color-mix(in srgb, var(--shop-brand) 40%, #000) 0%, color-mix(in srgb, var(--shop-brand) 72%, #000) 45%, var(--shop-brand) 100%) !important;
 }
+
+/* ── Location pin + order status page (js/store-orderx.js) ───────────── */
+.sfx-pin-row { display: flex; gap: 6px; margin-top: 6px; }
+.sfx-pin-btn { flex: 1; padding: 9px 12px; border-radius: var(--radius-md, 10px); border: 1.5px dashed var(--brand-primary); background: var(--brand-light, transparent); color: var(--brand-primary); font-weight: 800; font-size: 0.85rem; cursor: pointer; font-family: inherit; text-align: center; }
+.sfx-pin-btn.set { border-style: solid; background: rgba(16, 185, 129, 0.1); border-color: #10b981; color: #047857; }
+.sfx-pin-clear { width: 38px; border-radius: var(--radius-md, 10px); border: 1px solid var(--border-color); background: var(--bg-surface, #fff); color: var(--text-muted); cursor: pointer; font-weight: 800; }
+.sfx-overlay { position: fixed; inset: 0; z-index: 1000001 !important; background: rgba(15, 23, 42, 0.6); display: none; align-items: flex-end; justify-content: center; }
+.sfx-overlay.open { display: flex; }
+@media (min-width: 720px) { .sfx-overlay { align-items: center; } }
+.sfx-sheet { width: 100%; max-width: 560px; max-height: 94vh; overflow: auto; background: var(--bg-card, #fff); color: var(--text-main, #111); border-radius: 18px 18px 0 0; padding: 14px; box-shadow: var(--shadow-lg, 0 20px 50px rgba(0,0,0,.3)); }
+@media (min-width: 720px) { .sfx-sheet { border-radius: 18px; } }
+.sfx-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 1.02rem; }
+.sfx-x { border: none; background: transparent; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); }
+.sfx-hint, .sfx-msg { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; min-height: 1em; }
+.sfx-msg { margin: 8px 0 0; text-align: center; }
+.sfx-map { height: 52vh; min-height: 280px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-secondary, #f1f5f9); }
+.sfx-loading { display: flex; align-items: center; justify-content: center; min-height: 120px; height: 100%; color: var(--text-muted); font-weight: 700; padding: 12px; text-align: center; }
+.sfx-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.sfx-btn { flex: 1; min-width: 140px; padding: 12px; border-radius: var(--radius-md, 10px); font-weight: 900; font-size: 0.9rem; cursor: pointer; border: 1.5px solid var(--brand-primary); font-family: inherit; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sfx-btn.primary { background: var(--brand-primary); color: #fff; }
+.sfx-btn.ghost { background: transparent; color: var(--brand-primary); }
+.sfx-status-sheet { padding: 20px 18px; }
+.sfx-status-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px; }
+.sfx-status-brand img { width: 56px; height: 56px; object-fit: contain; border-radius: 12px; background: #fff; border: 1px solid var(--border-color); }
+.sfx-status-dot { font-size: 2.2rem; }
+.sfx-status-shop { font-weight: 900; font-size: 1.1rem; }
+.sfx-status-num { font-size: 0.85rem; color: var(--text-muted); }
+.sfx-status-now { text-align: center; font-size: 1.35rem; font-weight: 900; color: var(--brand-primary); margin-bottom: 16px; }
+.sfx-steps { display: flex; align-items: flex-start; margin: 4px 0 14px; }
+.sfx-step { flex: 0 0 auto; width: 72px; text-align: center; opacity: 0.45; }
+.sfx-step.done, .sfx-step.now { opacity: 1; }
+.sfx-step-ico { width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; background: var(--bg-secondary, #f1f5f9); border: 2px solid var(--border-color); }
+.sfx-step.done .sfx-step-ico { background: rgba(16, 185, 129, 0.15); border-color: #10b981; }
+.sfx-step.now .sfx-step-ico { background: var(--brand-primary); border-color: var(--brand-primary); box-shadow: 0 0 0 5px rgba(0,0,0,0.06); }
+.sfx-step-lbl { font-size: 0.72rem; font-weight: 800; line-height: 1.25; }
+.sfx-step-bar { flex: 1; height: 3px; margin-top: 21px; background: var(--border-color); border-radius: 2px; }
+.sfx-step.done + .sfx-step-bar { background: #10b981; }
+.sfx-status-total { text-align: center; font-size: 0.95rem; margin-bottom: 6px; }
+.sfx-status-time { text-align: center; font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+.sfx-status-err, .sfx-status-cancel { text-align: center; padding: 14px; border-radius: 12px; font-weight: 800; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.sfx-status-err { background: var(--bg-secondary, #f8fafc); color: var(--text-main); border-color: var(--border-color); }
+.sfx-track-btn { margin-top: 10px; }
