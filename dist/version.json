@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.170",
-  "build": 258,
-  "releaseDate": "2026-12-05",
-  "description": "Software backups and roll back: Settings → Software Update now keeps a copy of the program before every update (and on demand with \"Back up the software now\"). If something goes wrong after an update, choose \"Roll back to this version\" to return to the previous version in one click; the program restarts by itself and your sales, items, customers and settings are not changed. A roll back can itself be undone from the same list.",
+  "version": "1.4.171",
+  "build": 259,
+  "releaseDate": "2026-12-06",
+  "description": "Online orders: customers can pin their location on a map at checkout (turn it on in the store manager → delivery: optional or required). The map link comes with the address, opens from the order and Deliveries, and prints as a QR code on the packing slip for the driver. Each order now has a live status page with your logo and a progress bar (received → preparing → on the way → delivered); the customer gets it after ordering and in your WhatsApp step messages. New option in the online-order settings: open WhatsApp to tell the customer when you change the order's step.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
