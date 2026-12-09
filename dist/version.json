@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.172",
-  "build": 260,
+  "version": "1.4.173",
+  "build": 261,
   "releaseDate": "2026-12-09",
-  "description": "Suppliers: a supplier's opening balance now stays on the computer where you entered it. Before, a supplier created on the main server with an opening balance also showed that debt on the branches, and the branches' own supplier balances were replaced by the server's. Branches now keep their own balance (old copied amounts are corrected automatically), and the opening balance is no longer lost after the first purchase or payment. Suppliers created on a branch can no longer be overwritten by a server supplier. Online store: new ready-made store styles (restaurant, café, fashion, grocery, electronics, beauty) with a live phone preview in the store manager, and an \"Improve photo\" button for product pictures. Your store looks the same until you choose a style.",
+  "description": "Cash box: Shift Handover now works properly. The new shift is saved with its till and branch, the new cashier's name goes on the right shift, and you can enter the cash handed to the owner so the next shift starts with what is really left in the drawer. A handover now prints a report with the count and any surplus or shortage. New option in Settings: \"Require a Real Cash Count at Close & Handover\". When it is on, the count box starts empty and the expected amount is hidden, so the cashier must really count the cash and every surplus or shortage is recorded. It is off until you turn it on.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
