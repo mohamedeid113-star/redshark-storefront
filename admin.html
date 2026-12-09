@@ -248,6 +248,42 @@
     }
     #print-area { display: none; }
     @media print { #print-area { display: block; } }
+    /* Store look: ready-made styles + live phone preview */
+    .lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+    .lk-tile { border: 2px solid var(--line); border-radius: 14px; padding: 7px 7px 9px; background: var(--surface); cursor: pointer; text-align: center; font-weight: 800; font-size: .8rem; color: var(--text); font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+    .lk-tile:hover { border-color: var(--line-strong); }
+    .lk-tile.sel { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+    .lk-mini { height: 96px; border-radius: 10px; overflow: hidden; margin-bottom: 7px; display: flex; flex-direction: column; border: 1px solid var(--line); }
+    .lk-mini .h { height: 17px; flex: none; }
+    .lk-mini .b { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 6px; }
+    .lk-mini .c { border-radius: var(--r); padding: 3px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .lk-mini .i { flex: 1; border-radius: var(--ir); }
+    .lk-mini .p { height: 7px; border-radius: 99px; flex: none; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; margin: 8px 0 4px; flex-wrap: wrap; }
+    .seg button { border: 0; background: var(--surface); padding: 7px 12px; font-weight: 800; font-size: .8rem; cursor: pointer; color: var(--text); font-family: inherit; }
+    .seg button + button { border-inline-start: 1px solid var(--line); }
+    .seg button.on { background: var(--brand); color: var(--brand-ink); }
+    .seg button:disabled { opacity: .45; cursor: not-allowed; }
+    .lk-sub { margin-top: 16px; }
+    .look-preview { display: none; }
+    .lk-prev-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; width: 320px; }
+    .lk-prev-head .hint { margin: 0; }
+    .lk-phone { width: 320px; height: 640px; border-radius: 42px; background: #0b0f19; padding: 10px; box-shadow: 0 18px 50px rgba(2,6,23,.35); flex: none; }
+    .lk-screen { width: 300px; height: 620px; border-radius: 32px; overflow: hidden; background: #fff; position: relative; direction: ltr; }
+    .lk-screen iframe { position: absolute; top: 0; left: 0; width: 390px; height: 806px; border: 0; transform: scale(.76923); transform-origin: 0 0; display: block; }
+    .lk-fab { display: none; }
+    @media (min-width: 1240px) {
+      #sec-profile .look-layout { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 18px; align-items: start; }
+      .look-preview { display: block; position: sticky; top: 76px; }
+      .lk-close, .lk-open-prev { display: none !important; }
+    }
+    @media (max-width: 1239px) {
+      .look-preview.open { display: flex; flex-direction: column; align-items: center; position: fixed; inset: 0; z-index: 300; background: rgba(2,6,23,.85); padding: 16px; overflow: auto; }
+      .look-preview.open .lk-prev-head { color: #fff; }
+      .look-preview.open .lk-prev-head .hint { color: #cbd5e1; }
+      #sec-profile.active .lk-fab { display: inline-flex; position: fixed; bottom: 84px; inset-inline-end: 18px; z-index: 120; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    }
+    @media (max-width: 380px) { .lk-phone { transform: scale(.88); transform-origin: top center; } }
   </style>
 </head>
 
@@ -432,6 +468,17 @@
         <!-- ─────────── PROFILE ─────────── -->
         <section class="section" id="sec-profile">
           <div id="pf-local-note"></div>
+          <div class="look-layout"><div class="look-main">
+          <div class="card" id="lk-card">
+            <div class="card-head"><div><h3 data-en="Store style" data-ar="شكل المتجر">شكل المتجر</h3><p data-en="Pick a ready-made look: colours, font and product cards change together. You can still choose your own brand colour below." data-ar="اختر شكلاً جاهزاً: تتغير الألوان والخط وبطاقات الأصناف معاً. يمكنك بعدها اختيار لون متجرك أدناه.">اختر شكلاً جاهزاً: تتغير الألوان والخط وبطاقات الأصناف معاً. يمكنك بعدها اختيار لون متجرك أدناه.</p></div>
+              <button type="button" class="btn btn-sm lk-open-prev" onclick="Admin.togglePreview(true)">👁 <span data-en="Preview" data-ar="معاينة">معاينة</span></button></div>
+            <div class="lk-grid" id="lk-styles"></div>
+            <div class="lk-sub"><b data-en="Product photos" data-ar="صور الأصناف">صور الأصناف</b>
+              <div><div class="seg" id="lk-photo"></div></div>
+              <div class="hint" id="lk-photo-hint"></div>
+            </div>
+            <div id="lk-photo-note" style="margin-top:12px"></div>
+          </div>
           <div class="card">
             <div class="card-head"><div><h3 data-en="Store identity" data-ar="هوية المتجر">هوية المتجر</h3><p data-en="Your name and logo appear on the store, the installed app, receipts and WhatsApp messages." data-ar="يظهر الاسم والشعار في المتجر والتطبيق المثبّت والإيصالات ورسائل واتساب.">يظهر الاسم والشعار في المتجر والتطبيق المثبّت والإيصالات ورسائل واتساب.</p></div></div>
             <div class="grid g2">
@@ -469,6 +516,16 @@
             <div class="toggle-row cloud-only"><div><b data-en="Stock follows the POS" data-ar="المخزون مربوط بالكاشير">المخزون مربوط بالكاشير</b><small data-en="Quantities come from your cash register. Turn off to manage the online catalogue by hand." data-ar="الكميات تأتي من برنامج الكاشير. أوقفه لإدارة أصناف المتجر يدوياً.">الكميات تأتي من برنامج الكاشير. أوقفه لإدارة أصناف المتجر يدوياً.</small></div><label class="switch"><input type="checkbox" id="pf-linkstock" onchange="Admin.dirty()"><span></span></label></div>
             <div class="toggle-row"><div><b data-en="Accept orders for out-of-stock items" data-ar="قبول الطلب على الأصناف النافدة">قبول الطلب على الأصناف النافدة</b><small data-en="Off: customers cannot add more than you have in stock." data-ar="عند الإيقاف: لا يستطيع الزبون طلب أكثر من المخزون المتوفر.">عند الإيقاف: لا يستطيع الزبون طلب أكثر من المخزون المتوفر.</small></div><label class="switch"><input type="checkbox" id="pf-backorder" onchange="Admin.dirty()"><span></span></label></div>
           </div>
+          </div>
+          <aside class="look-preview" id="lk-aside">
+            <div class="lk-prev-head"><b data-en="Live preview" data-ar="معاينة مباشرة">معاينة مباشرة</b><span class="spacer"></span>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="Admin.reloadPreview()" title="Reload">↻</button>
+              <button type="button" class="btn btn-sm lk-close" onclick="Admin.togglePreview(false)">✕</button></div>
+            <div class="lk-phone"><div class="lk-screen"><iframe id="lk-frame" title="Store preview"></iframe></div></div>
+            <div class="hint" style="width:320px;text-align:center;margin-top:8px" data-en="Your changes show here at once. Customers see them after you press Save." data-ar="تظهر تغييراتك هنا فوراً. يراها الزبائن بعد الضغط على حفظ.">تظهر تغييراتك هنا فوراً. يراها الزبائن بعد الضغط على حفظ.</div>
+          </aside>
+          </div>
+          <button type="button" class="btn btn-primary lk-fab" onclick="Admin.togglePreview(true)">👁 <span data-en="Preview" data-ar="معاينة">معاينة</span></button>
         </section>
 
         <!-- ─────────── DELIVERY ─────────── -->
@@ -581,7 +638,8 @@
           <div class="field"><label data-en="Barcode" data-ar="الباركود">الباركود</label><input id="mp-barcode" class="input ltr"></div>
           <div class="field full"><label data-en="Picture" data-ar="الصورة">الصورة</label>
             <div class="upload"><div class="preview" id="mp-img-prev"></div><div style="flex:1"><input id="mp-img" class="input ltr" placeholder="https://…" oninput="Admin.syncPreview('mp-img','mp-img-prev')">
-              <div class="row" style="margin-top:6px"><button class="btn btn-sm" onclick="Admin.pickImage('mp-img','mp-img-prev',800)">📁 <span data-en="Upload picture" data-ar="رفع صورة">رفع صورة</span></button><button class="btn btn-sm btn-ghost" onclick="Admin.clearImage('mp-img','mp-img-prev')">🗑️</button></div></div></div></div>
+              <div class="row" style="margin-top:6px"><button class="btn btn-sm" onclick="Admin.pickImage('mp-img','mp-img-prev',800)">📁 <span data-en="Upload picture" data-ar="رفع صورة">رفع صورة</span></button><button type="button" class="btn btn-sm hidden" id="mp-enhance" onclick="Admin.enhanceProductPhoto()"></button><button class="btn btn-sm btn-ghost" onclick="Admin.clearImage('mp-img','mp-img-prev')">🗑️</button></div>
+              <div class="hint" id="mp-enhance-hint"></div></div></div></div>
           <div class="field full"><label data-en="Description" data-ar="الوصف">الوصف</label><textarea id="mp-desc" class="input" rows="2"></textarea></div>
           <div class="full toggle-row" style="border:0;padding:0"><div><b data-en="Show in the online store" data-ar="إظهار في المتجر الإلكتروني">إظهار في المتجر الإلكتروني</b></div><label class="switch"><input type="checkbox" id="mp-pub" checked><span></span></label></div>
         </div>
@@ -647,7 +705,8 @@
   <div id="print-area"></div>
 
   <script src="js/supabase-client.js"></script>
-  <script src="js/storefront-admin.js?v=4.1"></script>
+  <script src="js/store-styles.js?v=1"></script>
+  <script src="js/storefront-admin.js?v=4.2"></script>
 </body>
 
 </html>

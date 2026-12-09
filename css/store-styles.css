@@ -1,0 +1,119 @@
+/* Online store — ready-made styles (js/store-styles.js sets html[data-store-style]).
+   No attribute (classic, the default) = nothing here applies: the store looks as before.
+   Shapes and fonts apply in light and dark mode; colours only in light mode, so a customer
+   who switches to dark mode still gets the dark theme. */
+
+/* product cards read these (js/storefront.js), with the classic values as defaults:
+   --sf-card-r --sf-card-pad --sf-card-bg --sf-card-border --sf-card-shadow
+   --sf-img-h --sf-img-r --sf-img-bg --sf-img-fit --sf-img-pad --sf-title-size --sf-btn-r --sf-btn-bg */
+
+/* a product without a picture: its first letter on a soft tile instead of the box icon */
+html[data-store-style] .prod-no-img svg { display: none; }
+html[data-store-style] .prod-initial {
+  display: flex !important; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  font-size: 2.6rem; font-weight: 800; line-height: 1;
+  color: var(--shop-brand, #dc2626);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shop-brand, #dc2626) 16%, var(--bg-surface)), color-mix(in srgb, var(--shop-brand, #dc2626) 6%, var(--bg-surface)));
+}
+/* flat brand-coloured buttons in every style */
+html[data-store-style] { --sf-btn-bg: var(--shop-brand, #dc2626); }
+/* products sit straight on the page (no box around each category) */
+html[data-store-style] .category-group-section { background: transparent; border: 0; box-shadow: none; padding: 6px 2px; border-radius: 0; }
+html[data-store-style] .category-group-header { border-bottom: 0 !important; }
+html[data-store-style] .category-group-title { letter-spacing: -0.01em; font-size: 1.2rem !important; }
+html[data-store-style] .products-grid { gap: 12px !important; }
+
+/* ── Restaurant ── */
+html[data-store-style="restaurant"] {
+  --font-family: 'Rubik', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ar: 'Rubik', 'Cairo', system-ui, sans-serif;
+  --sf-card-r: 18px; --sf-card-pad: 8px; --sf-card-border: 1px solid transparent;
+  --sf-card-shadow: 0 6px 18px rgba(31, 20, 16, 0.07);
+  --sf-img-h: 140px; --sf-img-r: 14px; --sf-img-fit: cover; --sf-img-pad: 0px;
+  --sf-btn-r: 999px; --radius-md: 16px;
+}
+html[data-store-style="restaurant"]:not([data-theme="dark"]) {
+  --bg-primary: #fbf5ee; --bg-secondary: #f3e8da; --border-color: #eadccb;
+  --header-bg: #1f1410; --header-border: #3a2a20; --sf-img-bg: #f6ede3;
+}
+
+/* ── Café & sweets ── */
+html[data-store-style="cafe"] {
+  --font-family: 'El Messiri', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ar: 'El Messiri', 'Cairo', system-ui, sans-serif;
+  --sf-card-r: 18px; --sf-card-pad: 8px; --sf-card-border: 1px solid transparent;
+  --sf-card-shadow: 0 6px 18px rgba(59, 42, 30, 0.08);
+  --sf-img-h: 140px; --sf-img-r: 16px; --sf-img-fit: cover; --sf-img-pad: 0px;
+  --sf-btn-r: 12px; --sf-title-size: 0.95rem; --radius-md: 16px;
+}
+html[data-store-style="cafe"]:not([data-theme="dark"]) {
+  --bg-primary: #f5efe6; --bg-secondary: #ebe1d3; --bg-surface: #fffaf3; --bg-card: #fffaf3;
+  --border-color: #e8dccb; --text-main: #3b2a1e; --text-muted: #6f5b4b; --text-subtle: #8a7666;
+  --header-bg: #3b2a1e; --header-border: #54402f; --sf-img-bg: #efe4d6;
+}
+
+/* ── Fashion ── */
+html[data-store-style="fashion"] {
+  --font-family: 'Readex Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ar: 'Readex Pro', 'Cairo', system-ui, sans-serif;
+  --sf-card-r: 6px; --sf-card-pad: 0px; --sf-card-border: 1px solid transparent; --sf-card-shadow: none;
+  --sf-img-h: 200px; --sf-img-r: 4px; --sf-img-fit: cover; --sf-img-pad: 0px;
+  --sf-btn-r: 4px; --sf-title-size: 0.86rem; --radius-md: 6px; --radius-lg: 8px;
+}
+html[data-store-style="fashion"] .product-info,
+html[data-store-style="fashion"] .product-footer { padding-inline: 4px; }
+html[data-store-style="fashion"] .product-card { padding-bottom: 8px !important; }
+html[data-store-style="fashion"]:not([data-theme="dark"]) {
+  --bg-primary: #f7f7f5; --bg-secondary: #eeeeea; --border-color: #e4e4df;
+  --header-bg: #111111; --header-border: #262626; --sf-img-bg: #ededea; --sf-card-bg: transparent;
+}
+
+/* ── Grocery & market ── */
+html[data-store-style="grocery"] {
+  --font-family: 'Tajawal', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ar: 'Tajawal', 'Cairo', system-ui, sans-serif;
+  --sf-card-r: 16px; --sf-card-border: 1px solid transparent;
+  --sf-card-shadow: 0 4px 14px rgba(15, 61, 34, 0.07);
+  --sf-img-h: 120px; --sf-img-r: 12px; --sf-img-pad: 6px;
+  --sf-btn-r: 999px; --sf-title-size: 0.92rem; --radius-md: 16px;
+}
+html[data-store-style="grocery"]:not([data-theme="dark"]) {
+  --bg-primary: #f1f8f2; --bg-secondary: #e3f1e6; --border-color: #d3e8d8;
+  --header-bg: #0f3d22; --header-border: #1d5434; --sf-img-bg: #ffffff;
+}
+
+/* ── Electronics ── */
+html[data-store-style="electronics"] {
+  --font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --sf-card-r: 12px; --sf-card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --sf-img-h: 125px; --sf-img-r: 10px; --sf-img-pad: 8px;
+  --sf-btn-r: 8px; --radius-md: 12px;
+}
+html[data-store-style="electronics"]:not([data-theme="dark"]) {
+  --bg-primary: #eef2f8; --bg-secondary: #e1e8f2; --border-color: #dbe3ef;
+  --header-bg: #0b1324; --header-border: #1c2840; --sf-img-bg: #ffffff;
+}
+
+/* ── Beauty & gifts ── */
+html[data-store-style="beauty"] {
+  --font-family: 'Almarai', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-ar: 'Almarai', 'Cairo', system-ui, sans-serif;
+  --sf-card-r: 22px; --sf-card-pad: 8px; --sf-card-border: 1px solid transparent;
+  --sf-card-shadow: 0 8px 22px rgba(74, 13, 44, 0.08);
+  --sf-img-h: 150px; --sf-img-r: 18px; --sf-img-fit: cover; --sf-img-pad: 0px;
+  --sf-btn-r: 999px; --radius-md: 18px; --radius-lg: 24px;
+}
+html[data-store-style="beauty"]:not([data-theme="dark"]) {
+  --bg-primary: #fdf2f7; --bg-secondary: #fae3ee; --border-color: #f6d5e5;
+  --header-bg: #4a0d2c; --header-border: #66173f; --sf-img-bg: #fbe7f0;
+}
+
+/* ── the owner's photo choice wins over the style's (keep last) ── */
+html[data-store-style][data-store-photo="fit"] { --sf-img-fit: contain; --sf-img-pad: 6px; --sf-img-bg: #ffffff; }
+html[data-theme="dark"][data-store-style][data-store-photo="fit"] { --sf-img-bg: #f8fafc; }
+html[data-store-style][data-store-photo="fill"] { --sf-img-fit: cover; --sf-img-pad: 0px; }
+
+/* header "Track order" button: light on the dark header in every style (a dark brand colour would vanish) */
+html[data-store-style] .header-track-btn { color: #fff !important; background: rgba(255, 255, 255, 0.10) !important; border-color: rgba(255, 255, 255, 0.22) !important; }

@@ -1,5 +1,5 @@
-// Red Shark Storefront – Service Worker v28.4
-const CACHE_NAME = 'rs-storefront-v28.4';
+// Red Shark Storefront – Service Worker v28.5
+const CACHE_NAME = 'rs-storefront-v28.5';
 const ICON_CACHE = 'rs-shop-icon';   // square shop icons drawn by the store page (kept across updates)
 
 function readShopIcon(key) {

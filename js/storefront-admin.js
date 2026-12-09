@@ -333,7 +333,7 @@ const Admin = (() => {
   function toggleMenu() { $('side').classList.toggle('open'); }
   function renderSection(sec) {
     ({ overview: renderOverview, orders: renderOrders, banners: renderSlides, offers: renderOffers, products: renderProducts,
-      categories: renderCategories, delivery: () => { renderZones(); renderHours(); }, reports: renderReports, security: renderSecurity, profile: renderSwatches }[sec] || (() => { }))();
+      categories: renderCategories, delivery: () => { renderZones(); renderHours(); }, reports: renderReports, security: renderSecurity, profile: () => { renderSwatches(); renderLook(); ensurePreview(); } }[sec] || (() => { }))();
   }
   function renderAll() {
     const t = S.tenant;
@@ -389,7 +389,7 @@ const Admin = (() => {
   function dirty() { S.dirty = true; $('savebar').classList.add('show'); }
   async function discard() {
     if (!confirm(L('Discard your changes?', 'تجاهل التغييرات؟'))) return;
-    readBannerIntoState(); fillForms(); renderAll();
+    readBannerIntoState(); fillForms(); renderAll(); lookChanged();
   }
   const SWATCHES = ['#dc2626', '#ea580c', '#d97706', '#16a34a', '#059669', '#0d9488', '#0284c7', '#2563eb', '#4f46e5', '#7c3aed', '#c026d3', '#db2777', '#0f172a', '#78350f'];
   function renderSwatches() {
@@ -401,8 +401,66 @@ const Admin = (() => {
     c = String(c || '').trim();
     if (!/^#[0-9a-f]{6}$/i.test(c)) { setVal('pf-color-hex', c); return; }
     S.brand.color = c.toLowerCase();
-    setColorInputs(S.brand.color); setBrandColor(S.brand.color); renderSwatches(); dirty();
+    setColorInputs(S.brand.color); setBrandColor(S.brand.color); renderSwatches(); renderLook(); dirty(); lookChanged();
   }
+
+  // ── STORE LOOK: ready-made styles (js/store-styles.js) + live phone preview ──
+  // Saved as brand.style / brand.photo with the rest of the brand. Classic = no style saved.
+  const SS = () => window.StoreStyles;
+  function curStyle() { const st = SS() && SS().get(S.brand.style); return st ? st.id : 'classic'; }
+  function renderLook() {
+    const box = $('lk-styles'); if (!box || !SS()) return;
+    const cur = curStyle();
+    box.innerHTML = SS().STYLES.map(st => {
+      const d = st.demo, col = st.color || S.brand.color || '#dc2626';
+      const card = () => `<div class="c" style="background:${d.card}"><div class="i" style="background:${d.img}${d.tall ? ';min-height:46px' : ''}"></div><div class="p" style="background:${col}"></div></div>`;
+      return `<button type="button" class="lk-tile ${st.id === cur ? 'sel' : ''}" onclick="Admin.selectStyle('${st.id}')" style="--r:${Math.round(d.r / 2)}px;--ir:${Math.round(d.ir / 2)}px">
+        <div class="lk-mini" style="background:${d.bg}"><div class="h" style="background:${d.head}"></div><div class="b">${card()}${card()}</div></div>${esc(L(st.en, st.ar))}</button>`;
+    }).join('');
+    const classic = cur === 'classic';
+    const ph = SS().PHOTOS.includes(S.brand.photo) ? S.brand.photo : 'auto';
+    $('lk-photo').innerHTML = [['auto', L('Style default', 'حسب الشكل')], ['fit', L('Show whole photo', 'الصورة كاملة')], ['fill', L('Fill the frame', 'تعبئة الإطار')]]
+      .map(([k, t]) => `<button type="button" class="${k === ph && !classic ? 'on' : ''}" ${classic ? 'disabled' : ''} onclick="Admin.setPhoto('${k}')">${t}</button>`).join('');
+    $('lk-photo-hint').textContent = classic
+      ? L('Pick a style above to choose how product photos are shown.', 'اختر شكلاً أعلاه لتحديد طريقة عرض صور الأصناف.')
+      : L('Whole photo: best for packaged goods and photos on a white background. Fill the frame: best for food, clothes and phone photos.', 'الصورة كاملة: الأفضل للمنتجات المعلّبة والصور بخلفية بيضاء. تعبئة الإطار: الأفضل للطعام والملابس وصور الهاتف.');
+    const missing = S.products.filter(p => !p.image_url).length;
+    $('lk-photo-note').innerHTML = missing
+      ? `<div class="notice n-warn" style="margin:0;align-items:center">📷 <span style="flex:1">${L(`${missing} of ${S.products.length} products have no picture. Pictures make the biggest difference to how your store looks.`, `${missing} من ${S.products.length} صنف بدون صورة. الصور هي أكثر ما يجمّل متجرك.`)}</span><button type="button" class="btn btn-sm" onclick="Admin.showNoPhoto()">${L('Show them', 'اعرضها')}</button></div>`
+      : '';
+  }
+  function selectStyle(id) {
+    const st = SS() && SS().get(id); if (!st) return;
+    if (st.id === 'classic') delete S.brand.style; else S.brand.style = st.id;
+    dirty();
+    if (st.color) setColor(st.color); // also refreshes the tiles and the preview
+    else { renderLook(); lookChanged(); }
+  }
+  function setPhoto(k) {
+    if (SS() && SS().PHOTOS.includes(k)) S.brand.photo = k; else delete S.brand.photo;
+    renderLook(); dirty(); lookChanged();
+  }
+  function showNoPhoto() { go('products'); setVal('pr-filter', 'noimg'); renderProducts(); }
+  // The store itself in a frame (?preview=1): it shows what is sent here and never takes an order.
+  let _prevLoaded = false;
+  const wideScreen = () => window.matchMedia && window.matchMedia('(min-width: 1240px)').matches;
+  function ensurePreview() {
+    const f = $('lk-frame'); if (!f || _prevLoaded || !S.tenant) return;
+    if (!wideScreen() && !$('lk-aside').classList.contains('open')) return;
+    _prevLoaded = true;
+    const l = storeLink();
+    f.onload = () => lookChanged();
+    f.src = l + (l.includes('?') ? '&' : '?') + 'preview=1';
+  }
+  function lookChanged() {
+    const f = $('lk-frame'); if (!f || !_prevLoaded || !f.contentWindow) return;
+    try { f.contentWindow.postMessage({ type: 'rs-look-preview', brand: { color: S.brand.color || '', style: S.brand.style || '', photo: S.brand.photo || '' } }, '*'); } catch (e) { }
+  }
+  function togglePreview(on) {
+    $('lk-aside').classList.toggle('open', !!on);
+    if (on) { ensurePreview(); lookChanged(); }
+  }
+  function reloadPreview() { _prevLoaded = false; ensurePreview(); }
 
   // ── save ──────────────────────────────────────────────────────
   function bannerPatchFromState() {
@@ -475,6 +533,116 @@ const Admin = (() => {
   function syncPreview(inputId, prevId) {
     const v = val(inputId), p = $(prevId);
     if (p) p.style.backgroundImage = v ? `url("${v.replace(/"/g, '%22')}")` : '';
+    if (inputId === 'mp-img') syncEnhanceBtn();
+  }
+
+  // ── "✨ Improve photo" (product picture, only when the owner clicks; "Original" undoes it) ──
+  // Square 800×800: a plain light background is trimmed and the product centred; other photos keep
+  // their whole picture over a soft blurred copy of themselves. Then levels, a lift for dark photos
+  // and a little more colour.
+  const _enh = { orig: null, done: null };
+  function syncEnhanceBtn() {
+    const b = $('mp-enhance'), hint = $('mp-enhance-hint'); if (!b) return;
+    const v = val('mp-img');
+    if (_enh.done && v !== _enh.done) { _enh.orig = null; _enh.done = null; } // another picture now
+    b.classList.toggle('hidden', !v);
+    const improved = !!(_enh.done && v === _enh.done);
+    b.innerHTML = improved ? '↩ ' + L('Original', 'الأصلية') : '✨ ' + L('Improve photo', 'تحسين الصورة');
+    if (hint) hint.textContent = improved ? L('Improved: square, brighter, centred. Press Save to keep it.', 'تم التحسين: مربعة وأوضح وفي الوسط. اضغط حفظ لاعتمادها.') : '';
+  }
+  async function enhanceProductPhoto() {
+    const v = val('mp-img'); if (!v) return;
+    if (_enh.done && v === _enh.done) { // undo
+      const o = _enh.orig; _enh.orig = null; _enh.done = null;
+      setVal('mp-img', o); syncPreview('mp-img', 'mp-img-prev'); return;
+    }
+    const b = $('mp-enhance'); if (b) b.disabled = true;
+    try {
+      const out = await enhanceImage(v);
+      _enh.orig = v; _enh.done = out;
+      setVal('mp-img', out); syncPreview('mp-img', 'mp-img-prev');
+    } catch (e) {
+      toast(L('This picture cannot be improved here. Upload it from your device and try again.', 'لا يمكن تحسين هذه الصورة هنا. ارفعها من جهازك وحاول مجدداً.'), 'err');
+    } finally { if (b) b.disabled = false; }
+  }
+  function enhanceImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      if (!/^data:/i.test(src)) img.crossOrigin = 'anonymous';
+      img.onerror = () => reject(new Error('load'));
+      img.onload = () => {
+        try { resolve(enhanceDraw(img)); } catch (e) { reject(e); }
+      };
+      img.src = src;
+    });
+  }
+  function enhanceDraw(img) {
+    const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+    if (!sw || !sh) throw new Error('empty');
+    // 1. a small copy to look at: is the background plain and light? where is the product?
+    const k = Math.min(1, 400 / Math.max(sw, sh));
+    const aw = Math.max(1, Math.round(sw * k)), ah = Math.max(1, Math.round(sh * k));
+    const a = document.createElement('canvas'); a.width = aw; a.height = ah;
+    const ac = a.getContext('2d', { willReadFrequently: true });
+    ac.fillStyle = '#fff'; ac.fillRect(0, 0, aw, ah); ac.drawImage(img, 0, 0, aw, ah);
+    const d = ac.getImageData(0, 0, aw, ah).data;
+    const px = (x, y) => { const i = (y * aw + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    const corners = [px(0, 0), px(aw - 1, 0), px(0, ah - 1), px(aw - 1, ah - 1)];
+    const bg = [0, 1, 2].map(j => corners.reduce((s, c) => s + c[j], 0) / 4);
+    const diff = (c) => Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]);
+    let plain = corners.every(c => diff(c) < 36) && (bg[0] + bg[1] + bg[2]) / 3 > 200;
+    let x0 = aw, y0 = ah, x1 = -1, y1 = -1;
+    if (plain) {
+      for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) {
+        if (diff(px(x, y)) > 45) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0 || (x1 - x0 + 1) * (y1 - y0 + 1) < aw * ah * 0.03) plain = false; // nothing found
+    }
+    // 2. the square picture
+    const N = 800, c = document.createElement('canvas'); c.width = N; c.height = N;
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    // a plain background fills the empty space too, so it turns white with the photo's own background
+    cx.fillStyle = plain ? `rgb(${bg.map(Math.round).join(',')})` : '#fff'; cx.fillRect(0, 0, N, N);
+    if (plain) {
+      const bx = x0 / k, by = y0 / k, bw = (x1 - x0 + 1) / k, bh = (y1 - y0 + 1) / k;
+      const pad = N * 0.08, sc = Math.min((N - 2 * pad) / bw, (N - 2 * pad) / bh);
+      const w = bw * sc, hh = bh * sc;
+      cx.drawImage(img, bx, by, bw, bh, (N - w) / 2, (N - hh) / 2, w, hh);
+    } else {
+      const ratio = sw / sh;
+      if (ratio > 0.8 && ratio < 1.25) { // nearly square: a centre crop loses almost nothing
+        const side = Math.min(sw, sh);
+        cx.drawImage(img, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, N, N);
+      } else { // keep the whole photo, over a blurred, enlarged copy of itself
+        const cover = Math.max(N / sw, N / sh);
+        if ('filter' in cx) { cx.filter = 'blur(28px) brightness(1.05)'; cx.drawImage(img, (N - sw * cover) / 2, (N - sh * cover) / 2, sw * cover, sh * cover); cx.filter = 'none'; }
+        else { cx.fillStyle = '#f1f5f9'; cx.fillRect(0, 0, N, N); }
+        const fit = Math.min(N / sw, N / sh), w = sw * fit, hh = sh * fit;
+        cx.drawImage(img, (N - w) / 2, (N - hh) / 2, w, hh);
+      }
+    }
+    // 3. light and colour
+    const id = cx.getImageData(0, 0, N, N), p = id.data;
+    const hist = new Uint32Array(256); let sum = 0;
+    for (let i = 0; i < p.length; i += 4) { const l = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0; hist[l]++; sum += l; }
+    const total = p.length / 4, mean = sum / total;
+    const pct = (q) => { let acc = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= total * q) return v; } return 255; };
+    // gentle: dark colours keep their detail, the background (plain) becomes white
+    const bgLum = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2];
+    const lo = Math.min(pct(0.005), 24);
+    const hi = plain ? Math.max(Math.min(bgLum - 4, 252), 200) : Math.max(pct(0.995), 200);
+    const scale = Math.min(255 / Math.max(60, hi - lo), 1.35);
+    const gamma = mean < 100 ? 0.85 : (mean < 125 ? 0.93 : 1);
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) lut[v] = Math.round(255 * Math.pow(Math.min(1, Math.max(0, (v - lo) * scale / 255)), gamma));
+    const SAT = 1.08;
+    for (let i = 0; i < p.length; i += 4) {
+      let r0 = lut[p[i]], g0 = lut[p[i + 1]], b0 = lut[p[i + 2]];
+      const l = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+      p[i] = l + (r0 - l) * SAT; p[i + 1] = l + (g0 - l) * SAT; p[i + 2] = l + (b0 - l) * SAT;
+    }
+    cx.putImageData(id, 0, 0);
+    return c.toDataURL('image/jpeg', 0.86);
   }
   function clearImage(inputId, prevId) { setVal(inputId, ''); syncPreview(inputId, prevId); if (inputId.startsWith('pf-')) dirty(); }
   function compress(file, maxDim, png) {
@@ -1305,6 +1473,7 @@ const Admin = (() => {
   return {
     init, login, logout, togglePwd, previewLoginShop, toggleLang, toggleTheme, toggleMenu, go,
     dirty, discard, save, setColor, syncPreview, clearImage, pickImage,
+    selectStyle, setPhoto, showNoPhoto, togglePreview, reloadPreview, enhanceProductPhoto,
     copyLink, shareWhatsApp, openManagerApp, closeModal,
     loadOrders, renderOrders, setFilter, toggleOrder, openOrder, setStatus, waCustomer, printOrder, saveSoundPref,
     addSlide, slideSet, slideImage, removeSlide, moveSlide, copySlide,

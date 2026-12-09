@@ -24,6 +24,26 @@ const Storefront = (() => {
 
   // What the store manager saved (tenants.banner_url JSON): offers, brand, announcement…
   let _banner = {};
+  // Store manager live preview: admin.html shows this page in a frame with ?preview=1 and sends the
+  // owner's unsaved colour / style here. Nothing is saved, and no order can be placed from it.
+  const _isPreview = (() => { try { return new URLSearchParams(location.search).get('preview') === '1' && window.parent !== window; } catch (e) { return false; } })();
+  let _previewBrand = null;
+  function _previewBlocked() {
+    if (!_isPreview) return false;
+    alert(_currentLang === 'ar' ? 'هذه معاينة فقط — لا يمكن إرسال طلب منها.' : 'This is only a preview — orders cannot be sent from it.');
+    return true;
+  }
+  if (_isPreview) {
+    window.addEventListener('message', (e) => {
+      if (e.source !== window.parent || !e.data || e.data.type !== 'rs-look-preview') return;
+      const b = e.data.brand || {}, p = {};
+      if (/^#[0-9a-f]{6}$/i.test(b.color || '')) p.color = b.color;
+      p.style = typeof b.style === 'string' ? b.style : '';
+      p.photo = typeof b.photo === 'string' ? b.photo : '';
+      _previewBrand = p;
+      applyShopBrand();
+    });
+  }
   const _esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const _attrUrl = (u) => String(u || '').replace(/"/g, '%22').replace(/'/g, '%27');
   function parseBanner(t) { try { const r = t && t.banner_url; if (r && typeof r === 'object') return r; const s = String(r || '').trim(); return s.startsWith('{') ? JSON.parse(s) : {}; } catch (e) { return {}; } }
@@ -660,7 +680,10 @@ const Storefront = (() => {
 
   // ── Shop identity: brand colour, announcement bar, footer ──
   function applyShopBrand() {
-    const c = _banner.brand && _banner.brand.color;
+    const brand = Object.assign({}, _banner.brand || {}, _previewBrand || {});
+    // ready-made style (js/store-styles.js); none saved = classic = nothing changes
+    if (window.StoreStyles) { try { StoreStyles.apply(brand); } catch (e) { console.warn('[Storefront] style', e); } }
+    const c = brand.color;
     const root = document.documentElement;
     if (/^#[0-9a-f]{6}$/i.test(c || '')) {
       root.style.setProperty('--shop-brand', c);
@@ -1046,20 +1069,21 @@ const Storefront = (() => {
               const cartQty = inCart ? inCart.quantity : 0;
 
               return `
-                <div class="product-card ${cartQty > 0 ? 'has-cart' : ''}" data-product-id="${_esc(prod.id)}" style="position: relative !important; min-width: 0 !important; width: 100% !important; box-sizing: border-box !important; border-radius: 14px !important; padding: 10px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: var(--bg-surface) !important; border: 1.5px solid var(--border-color) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.03) !important;">
+                <div class="product-card ${cartQty > 0 ? 'has-cart' : ''}" data-product-id="${_esc(prod.id)}" style="position: relative !important; min-width: 0 !important; width: 100% !important; box-sizing: border-box !important; border-radius: var(--sf-card-r, 14px) !important; padding: var(--sf-card-pad, 10px) !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: var(--sf-card-bg, var(--bg-surface)) !important; border: var(--sf-card-border, 1.5px solid var(--border-color)) !important; box-shadow: var(--sf-card-shadow, 0 2px 8px rgba(0,0,0,0.03)) !important;">
                   
-                  <div class="product-img-wrap" style="height: 115px !important; min-height: 115px !important; max-height: 115px !important; width: 100% !important; border-radius: 10px !important; overflow: hidden !important; position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; background: #f8fafc !important; margin-bottom: 8px !important;">
-                    ${prod.image_url ? `<img src="${_attrUrl(prod.image_url)}" alt="${_esc(name)}" loading="lazy" style="height: 100% !important; width: 100% !important; object-fit: contain !important; padding: 4px !important;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+                  <div class="product-img-wrap" style="height: var(--sf-img-h, 115px) !important; min-height: var(--sf-img-h, 115px) !important; max-height: var(--sf-img-h, 115px) !important; width: 100% !important; border-radius: var(--sf-img-r, 10px) !important; overflow: hidden !important; position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--sf-img-bg, #f8fafc) !important; margin-bottom: 8px !important;">
+                    ${prod.image_url ? `<img src="${_attrUrl(prod.image_url)}" alt="${_esc(name)}" loading="lazy" style="height: 100% !important; width: 100% !important; object-fit: var(--sf-img-fit, contain) !important; padding: var(--sf-img-pad, 4px) !important;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
                     <div class="prod-no-img" style="${prod.image_url ? 'display:none !important;' : 'display:flex !important;'} height: 100% !important; width: 100% !important; align-items: center !important; justify-content: center !important; background: color-mix(in srgb, var(--shop-brand, #dc2626) 4%, transparent) !important;">
                       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="stroke:var(--shop-brand, #dc2626)" stroke-width="1.5">
                         <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
                         <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
                       </svg>
+                      <span class="prod-initial" style="display:none">${_esc(String(name || '').trim().charAt(0).toUpperCase())}</span>
                     </div>
                   </div>
 
                   <div class="product-info" style="flex: 1 !important; min-width: 0 !important; margin-bottom: 6px !important;">
-                    <h4 class="product-title" title="${_esc(name)}" style="font-size: 0.88rem !important; font-weight: 800 !important; line-height: 1.35 !important; height: 2.7em !important; overflow: hidden !important; text-overflow: ellipsis !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; margin: 0 0 4px 0 !important; color: var(--text-main) !important;">${_esc(name)}</h4>
+                    <h4 class="product-title" title="${_esc(name)}" style="font-size: var(--sf-title-size, 0.88rem) !important; font-weight: 800 !important; line-height: 1.35 !important; height: 2.7em !important; overflow: hidden !important; text-overflow: ellipsis !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; margin: 0 0 4px 0 !important; color: var(--text-main) !important;">${_esc(name)}</h4>
                   </div>
 
                   <div class="product-footer" style="display: flex !important; flex-direction: column !important; gap: 8px !important; margin-top: auto !important; padding-top: 6px !important; border-top: 1px dashed rgba(0, 0, 0, 0.08) !important;">
@@ -1068,13 +1092,13 @@ const Storefront = (() => {
                     </div>
                     
                     ${cartQty > 0 ? `
-                      <div class="card-qty-stepper" style="display: flex !important; align-items: center !important; justify-content: space-between !important; background: color-mix(in srgb, var(--shop-brand, #dc2626) 8%, #fff) !important; border: 1.5px solid var(--shop-brand, #dc2626) !important; border-radius: 8px !important; padding: 4px 8px !important;">
+                      <div class="card-qty-stepper" style="display: flex !important; align-items: center !important; justify-content: space-between !important; background: color-mix(in srgb, var(--shop-brand, #dc2626) 8%, #fff) !important; border: 1.5px solid var(--shop-brand, #dc2626) !important; border-radius: var(--sf-btn-r, 8px) !important; padding: 4px 8px !important;">
                         <button onclick="Storefront.updateCartQty('${prod.id}', -1)" aria-label="Decrease" style="width: 26px !important; height: 26px !important; border-radius: 6px !important; background: var(--shop-brand, #dc2626) !important; color: #fff !important; border: none !important; font-weight: 900 !important; font-size: 0.95rem !important; cursor: pointer !important;">−</button>
                         <span style="font-size: 0.95rem !important; font-weight: 900 !important; color: var(--shop-brand, #dc2626) !important;">${cartQty}</span>
                         <button onclick="Storefront.updateCartQty('${prod.id}', 1)" aria-label="Increase" style="width: 26px !important; height: 26px !important; border-radius: 6px !important; background: var(--shop-brand, #dc2626) !important; color: #fff !important; border: none !important; font-weight: 900 !important; font-size: 0.95rem !important; cursor: pointer !important;">+</button>
                       </div>
                     ` : `
-                      <button class="btn-add-cart" onclick="Storefront.addToCart('${prod.id}')" style="display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; width: 100% !important; padding: 8px 10px !important; border-radius: 8px !important; background: linear-gradient(135deg, var(--shop-brand, #dc2626) 0%, color-mix(in srgb, var(--shop-brand, #dc2626) 82%, #000) 100%) !important; color: #fff !important; border: none !important; font-size: 0.85rem !important; font-weight: 800 !important; cursor: pointer !important; box-shadow: 0 3px 8px color-mix(in srgb, var(--shop-brand, #dc2626) 25%, transparent) !important;">
+                      <button class="btn-add-cart" onclick="Storefront.addToCart('${prod.id}')" style="display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; width: 100% !important; padding: 8px 10px !important; border-radius: var(--sf-btn-r, 8px) !important; background: var(--sf-btn-bg, linear-gradient(135deg, var(--shop-brand, #dc2626) 0%, color-mix(in srgb, var(--shop-brand, #dc2626) 82%, #000) 100%)) !important; color: #fff !important; border: none !important; font-size: 0.85rem !important; font-weight: 800 !important; cursor: pointer !important; box-shadow: 0 3px 8px color-mix(in srgb, var(--shop-brand, #dc2626) 25%, transparent) !important;">
                         <span>+</span>
                         <span>${t('addToCart')}</span>
                       </button>
@@ -1488,6 +1512,7 @@ const Storefront = (() => {
   }
 
   async function submitOrderPayload(name, phone, address, notes, btnEl) {
+    if (_previewBlocked()) return;
     if (_cart.length === 0) {
       alert(_currentLang === 'ar' ? 'سلة المشتريات فارغة' : 'Your cart is empty');
       return;
@@ -1562,6 +1587,7 @@ const Storefront = (() => {
   }
 
   function submitOrderFromSide() {
+    if (_previewBlocked()) return;
     const name = document.getElementById('side-checkout-name')?.value || '';
     const phone = document.getElementById('side-checkout-phone')?.value || '';
     const address = document.getElementById('side-checkout-address')?.value || '';
@@ -1571,6 +1597,7 @@ const Storefront = (() => {
   }
 
   function submitOrderFromModal() {
+    if (_previewBlocked()) return;
     const name = document.getElementById('modal-checkout-name')?.value || '';
     const phone = document.getElementById('modal-checkout-phone')?.value || '';
     const address = document.getElementById('modal-checkout-address')?.value || '';
@@ -1580,6 +1607,7 @@ const Storefront = (() => {
   }
 
   function orderViaWhatsAppFromSide() {
+    if (_previewBlocked()) return;
     const name = document.getElementById('side-checkout-name')?.value || '';
     const phone = document.getElementById('side-checkout-phone')?.value || '';
     const address = document.getElementById('side-checkout-address')?.value || '';
@@ -1587,6 +1615,7 @@ const Storefront = (() => {
   }
 
   function orderViaWhatsAppFromModal() {
+    if (_previewBlocked()) return;
     const name = document.getElementById('modal-checkout-name')?.value || '';
     const phone = document.getElementById('modal-checkout-phone')?.value || '';
     const address = document.getElementById('modal-checkout-address')?.value || '';
