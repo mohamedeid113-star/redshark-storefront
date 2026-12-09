@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.171",
-  "build": 259,
-  "releaseDate": "2026-12-06",
-  "description": "Online orders: customers can pin their location on a map at checkout (turn it on in the store manager → delivery: optional or required). The map link comes with the address, opens from the order and Deliveries, and prints as a QR code on the packing slip for the driver. Each order now has a live status page with your logo and a progress bar (received → preparing → on the way → delivered); the customer gets it after ordering and in your WhatsApp step messages. New option in the online-order settings: open WhatsApp to tell the customer when you change the order's step.",
+  "version": "1.4.172",
+  "build": 260,
+  "releaseDate": "2026-12-09",
+  "description": "Suppliers: a supplier's opening balance now stays on the computer where you entered it. Before, a supplier created on the main server with an opening balance also showed that debt on the branches, and the branches' own supplier balances were replaced by the server's. Branches now keep their own balance (old copied amounts are corrected automatically), and the opening balance is no longer lost after the first purchase or payment. Suppliers created on a branch can no longer be overwritten by a server supplier. Online store: new ready-made store styles (restaurant, café, fashion, grocery, electronics, beauty) with a live phone preview in the store manager, and an \"Improve photo\" button for product pictures. Your store looks the same until you choose a style.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
