@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.174",
-  "build": 262,
+  "version": "1.4.175",
+  "build": 263,
   "releaseDate": "2026-12-10",
-  "description": "Suppliers: paying a supplier now lowers his balance in the suppliers list right away (before, only the statement showed it). Editing or deleting a payment updates the balance too. You can now type the supplier's own receipt number when paying him, and the statement shows the supplier's bill and receipt numbers next to your own numbers. Purchase invoice: faster typing. After adding an item press Tab to reach its quantity, then Tab or Enter moves through Qty, Cost, Sell, Discount and TVA, and Enter on the last box goes back to the search for the next item. New gift button on each line adds a separate free or promo line for the same item; stock counts it, and it never changes the item cost. The totals and payment panel is now compact and fits on the screen without scrolling.",
+  "description": "Online store: prices now show in your shop's own currency. A shop that sells in Lebanese pounds sees 800,000 L.L. (with the dollar amount underneath) instead of $800000.00, on the products, cart, checkout, delivery fee, WhatsApp message, order status page and in the store manager. Shops that sell in dollars see no change. On a computer screen the products now show in several columns instead of two very wide cards (phones keep two columns). Store manager: the Save changes button text is readable again.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
