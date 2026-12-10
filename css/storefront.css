@@ -2277,3 +2277,9 @@ html, body {
 .sfx-status-err, .sfx-status-cancel { text-align: center; padding: 14px; border-radius: 12px; font-weight: 800; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 .sfx-status-err { background: var(--bg-secondary, #f8fafc); color: var(--text-main); border-color: var(--border-color); }
 .sfx-track-btn { margin-top: 10px; }
+
+/* Product grid: 2 columns on phones, as many ~190px cards as fit on wider screens (the grid used to
+   stay at 2 columns on a computer, so each card was half the screen wide). */
+@media (min-width: 700px) {
+  html { --sf-grid-cols: repeat(auto-fill, minmax(190px, 1fr)); }
+}

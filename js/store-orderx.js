@@ -212,7 +212,7 @@ const StoreX = (() => {
               ${STEPS.map((s, i) => `<div class="sfx-step${i < idx ? ' done' : ''}${i === idx ? ' now' : ''}">
                 <div class="sfx-step-ico">${icons[s]}</div><div class="sfx-step-lbl">${esc(labels[s])}</div></div>`).join('<div class="sfx-step-bar"></div>')}
             </div>
-            ${o && parseFloat(o.total) > 0 ? `<div class="sfx-status-total">${t('المبلغ', 'Total')}: <b>$${(parseFloat(o.total) || 0).toFixed(2)}</b></div>` : ''}`}
+            ${o && parseFloat(o.total) > 0 ? `<div class="sfx-status-total">${t('المبلغ', 'Total')}: <b>${/^(LBP|LL|L\.L\.?|ل\.ل)$/i.test(String(tn.currency || '').trim()) ? Math.round(parseFloat(o.total) || 0).toLocaleString('en-US') + ' ' + t('ل.ل', 'L.L.') : '$' + (parseFloat(o.total) || 0).toFixed(2)}</b></div>` : ''}`}
           ${when ? `<div class="sfx-status-time">${t('آخر تحديث', 'Last update')}: ${when.toLocaleString(_ar ? 'ar-LB' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })} · ${t('تتحدث الصفحة تلقائياً', 'this page updates by itself')}</div>` : ''}
           <div class="sfx-actions">
             ${ctx.whatsapp ? `<a class="sfx-btn ghost" href="https://wa.me/${esc(ctx.whatsapp)}?text=${encodeURIComponent(t('مرحباً، بخصوص طلبي رقم ', 'Hello, about my order ') + '#' + orderNumber)}" target="_blank" rel="noopener">💬 ${t('تواصل مع المتجر', 'Contact the shop')}</a>` : ''}

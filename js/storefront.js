@@ -78,6 +78,19 @@ const Storefront = (() => {
     return (isFinite(p) && p >= 0 && p < reg) ? o : null;
   }
   function effPrice(prod) { const o = activeOffer(prod); return o ? parseFloat(o.price) : (parseFloat(prod && prod.price) || 0); }
+  // Prices are in the shop's own main currency (the POS sends it as tenant.currency). A shop that
+  // sells in Lebanese pounds used to see its prices printed as dollars ("$800000.00").
+  function _isLbpShop() { return /^(LBP|LL|L\.L\.?|ل\.ل)$/i.test(String((_tenant && _tenant.currency) || '').trim()); }
+  function _lbpRate() { return parseFloat(_tenant && _tenant.currency_lbp_rate) || 89500; }
+  function money(n) {
+    const v = parseFloat(n) || 0;
+    return _isLbpShop() ? Math.round(v).toLocaleString('en-US') + ' ' + (t('currencyLBP') || 'L.L.') : '$' + v.toFixed(2);
+  }
+  // the same amount in the other currency (shown small, under the price / total)
+  function moneyAlt(n) {
+    const v = parseFloat(n) || 0;
+    return _isLbpShop() ? '$' + (v / _lbpRate()).toFixed(2) : Math.round(v * _lbpRate()).toLocaleString('en-US') + ' ' + (t('currencyLBP') || 'L.L.');
+  }
   function shopWhatsApp() {
     let d = String((_tenant && (_tenant.whatsapp_phone || _tenant.owner_phone)) || '').replace(/\D/g, '');
     if (d.startsWith('00')) d = d.slice(2);
@@ -584,7 +597,7 @@ const Storefront = (() => {
 
     const cfgZ = storeCfg().zones;
     const deliveryFee = cfgZ.length ? Math.min(...cfgZ.map(z => z.fee)).toFixed(2) : (parseFloat(_tenant.delivery_fee) || 0).toFixed(2);
-    if (delText) delText.textContent = `${t('deliveryFee')}: ${cfgZ.length ? (_currentLang === 'ar' ? 'من ' : 'from ') : ''}$${deliveryFee}`;
+    if (delText) delText.textContent = `${t('deliveryFee')}: ${cfgZ.length ? (_currentLang === 'ar' ? 'من ' : 'from ') : ''}${money(deliveryFee)}`;
 
     if (_tenant.address && addrPill && addrText) {
       addrText.textContent = _tenant.address;
@@ -768,10 +781,10 @@ const Storefront = (() => {
     const o = activeOffer(prod);
     const lbpRate = parseFloat(_tenant && _tenant.currency_lbp_rate) || 89500;
     const now = effPrice(prod);
-    const lbp = Math.round(now * lbpRate).toLocaleString();
+    const lbp = moneyAlt(now);
     const pct = o ? Math.round((1 - now / (parseFloat(prod.price) || 1)) * 100) : 0;
-    return `<span class="price-usd" style="font-size:${big ? '1.1rem' : '1rem'} !important;font-weight:900 !important;color:var(--shop-brand, #dc2626) !important;">$${now.toFixed(2)}</span>` +
-      (o ? `<span style="font-size:.72rem;color:var(--text-subtle);text-decoration:line-through;font-weight:700;margin-inline-start:4px">$${(parseFloat(prod.price) || 0).toFixed(2)}</span>` : `<span class="price-lbp" style="font-size: 0.65rem !important; color: var(--text-muted) !important; font-weight: 600 !important;">${lbp} ${t('currencyLBP') || 'L.L.'}</span>`) +
+    return `<span class="price-usd" style="font-size:${big ? '1.1rem' : '1rem'} !important;font-weight:900 !important;color:var(--shop-brand, #dc2626) !important;">${money(now)}</span>` +
+      (o ? `<span style="font-size:.72rem;color:var(--text-subtle);text-decoration:line-through;font-weight:700;margin-inline-start:4px">${money(prod.price)}</span>` : `<span class="price-lbp" style="font-size: 0.65rem !important; color: var(--text-muted) !important; font-weight: 600 !important;">${lbp}</span>`) +
       (o && pct > 0 ? `<span style="position:absolute;top:8px;inset-inline-start:8px;background:var(--shop-brand, #dc2626);color:#fff;font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:99px;z-index:2">−${pct}%</span>` : '');
   }
   function renderOffersStrip() {
@@ -1060,7 +1073,7 @@ const Storefront = (() => {
             <span class="category-group-count" style="font-size:0.8rem; font-weight:700; color:var(--text-muted); background:var(--bg-surface); padding:3px 10px; border-radius:12px; border:1px solid var(--border-color);">${group.products.length} ${_currentLang === 'ar' ? 'صنف' : 'items'}</span>
           </div>
 
-          <div class="products-grid" style="display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; width: 100% !important; box-sizing: border-box !important;">
+          <div class="products-grid" style="display: grid !important; grid-template-columns: var(--sf-grid-cols, repeat(2, minmax(0, 1fr))) !important; gap: 10px !important; width: 100% !important; box-sizing: border-box !important;">
             ${group.products.map(prod => {
               const name = _currentLang === 'ar' ? (prod.name_ar || prod.name) : (prod.name_en || prod.name);
               const priceUSD = (parseFloat(prod.price) || 0).toFixed(2);
@@ -1278,7 +1291,7 @@ const Storefront = (() => {
     const deliveryFee = currentDeliveryFee();
     const grandTotal = totalCount > 0 ? (subtotal + deliveryFee) : 0;
     const lbpRate = parseFloat(_tenant?.currency_lbp_rate) || 89500;
-    const totalLBP = Math.round(grandTotal * lbpRate).toLocaleString();
+    const totalLBP = moneyAlt(grandTotal);
 
     // Side cart elements
     const sideBadge = document.getElementById('side-cart-badge');
@@ -1290,10 +1303,10 @@ const Storefront = (() => {
 
     if (sideBadge) sideBadge.textContent = totalCount;
     showMinOrderNotes(subtotal);
-    if (sideSubtotal) sideSubtotal.textContent = `$${subtotal.toFixed(2)}`;
-    if (sideDelivery) sideDelivery.textContent = `$${deliveryFee.toFixed(2)}`;
-    if (sideGrand) sideGrand.textContent = `$${grandTotal.toFixed(2)}`;
-    if (sideLbp) sideLbp.textContent = `≈ ${totalLBP} ${t('currencyLBP')}`;
+    if (sideSubtotal) sideSubtotal.textContent = `${money(subtotal)}`;
+    if (sideDelivery) sideDelivery.textContent = `${money(deliveryFee)}`;
+    if (sideGrand) sideGrand.textContent = `${money(grandTotal)}`;
+    if (sideLbp) sideLbp.textContent = `≈ ${totalLBP}`;
 
     if (sideItems) {
       if (_cart.length === 0) {
@@ -1303,7 +1316,7 @@ const Storefront = (() => {
           <div class="cart-item-row">
             <div class="cart-item-details">
               <div class="cart-item-name">${item.name}</div>
-              <div class="cart-item-price">$${item.price.toFixed(2)} × ${item.quantity} = $${(item.price * item.quantity).toFixed(2)}</div>
+              <div class="cart-item-price">${money(item.price)} × ${item.quantity} = ${money((item.price * item.quantity))}</div>
             </div>
             <div class="cart-item-actions">
               <div class="card-qty-stepper" style="padding:1px 2px">
@@ -1321,7 +1334,7 @@ const Storefront = (() => {
     const mobCount = document.getElementById('mob-cart-count');
     const mobTotal = document.getElementById('mob-cart-total');
     if (mobCount) mobCount.textContent = totalCount;
-    if (mobTotal) mobTotal.textContent = `$${grandTotal.toFixed(2)}`;
+    if (mobTotal) mobTotal.textContent = `${money(grandTotal)}`;
 
     const modalItems = document.getElementById('modal-cart-items');
     const modalSub = document.getElementById('modal-subtotal');
@@ -1329,10 +1342,10 @@ const Storefront = (() => {
     const modalGrand = document.getElementById('modal-grand-total');
     const modalLbp = document.getElementById('modal-grand-lbp');
 
-    if (modalSub) modalSub.textContent = `$${subtotal.toFixed(2)}`;
-    if (modalDel) modalDel.textContent = `$${deliveryFee.toFixed(2)}`;
-    if (modalGrand) modalGrand.textContent = `$${grandTotal.toFixed(2)}`;
-    if (modalLbp) modalLbp.textContent = `≈ ${totalLBP} ${t('currencyLBP')}`;
+    if (modalSub) modalSub.textContent = `${money(subtotal)}`;
+    if (modalDel) modalDel.textContent = `${money(deliveryFee)}`;
+    if (modalGrand) modalGrand.textContent = `${money(grandTotal)}`;
+    if (modalLbp) modalLbp.textContent = `≈ ${totalLBP}`;
 
     if (modalItems) {
       if (_cart.length === 0) {
@@ -1342,7 +1355,7 @@ const Storefront = (() => {
           <div class="cart-item-row">
             <div class="cart-item-details">
               <div class="cart-item-name">${item.name}</div>
-              <div class="cart-item-price">$${item.price.toFixed(2)} × ${item.quantity}</div>
+              <div class="cart-item-price">${money(item.price)} × ${item.quantity}</div>
             </div>
             <div class="cart-item-actions">
               <div class="card-qty-stepper">
@@ -1452,13 +1465,13 @@ const Storefront = (() => {
     const pinBlock = window.StoreX ? StoreX.blockReason(isPickup()) : '';
     if (pinBlock) return pinBlock;
     const min = currentMinOrder();
-    if (min > 0 && subtotal < min) return ar ? `الحد الأدنى للطلب $${min.toFixed(2)} — أضف $${(min - subtotal).toFixed(2)} بعد` : `Minimum order is $${min.toFixed(2)} — add $${(min - subtotal).toFixed(2)} more`;
+    if (min > 0 && subtotal < min) return ar ? `الحد الأدنى للطلب ${money(min)} — أضف ${money((min - subtotal))} بعد` : `Minimum order is ${money(min)} — add ${money((min - subtotal))} more`;
     return null;
   }
   function showMinOrderNotes(subtotal) {
     const min = currentMinOrder();
     const txt = (min > 0 && subtotal > 0 && subtotal < min)
-      ? (_currentLang === 'ar' ? `⚠️ الحد الأدنى للطلب $${min.toFixed(2)} — أضف $${(min - subtotal).toFixed(2)}` : `⚠️ Minimum order $${min.toFixed(2)} — add $${(min - subtotal).toFixed(2)}`) : '';
+      ? (_currentLang === 'ar' ? `⚠️ الحد الأدنى للطلب ${money(min)} — أضف ${money((min - subtotal))}` : `⚠️ Minimum order ${money(min)} — add ${money((min - subtotal))}`) : '';
     ['side', 'modal'].forEach(p => {
       const grand = document.getElementById(p + '-grand-total'); if (!grand) return;
       let el = document.getElementById(p + '-min-note');
@@ -1486,7 +1499,7 @@ const Storefront = (() => {
       const validCur = (cur === PICKUP && cfg.pickup) || cfg.zones.some(z => z.name === cur);
       if (!validCur) { try { localStorage.removeItem('rs_sf_zone_' + _tenant.id); } catch (e) { } }
       const opts = `<option value="">${ar ? '— اختر منطقة التوصيل —' : '— Choose your area —'}</option>` +
-        cfg.zones.map(z => `<option value="${String(z.name).replace(/"/g, '&quot;')}">${String(z.name).replace(/</g, '&lt;')} — $${z.fee.toFixed(2)}${z.min ? (ar ? ` (حد أدنى $${z.min})` : ` (min $${z.min})`) : ''}</option>`).join('') +
+        cfg.zones.map(z => `<option value="${String(z.name).replace(/"/g, '&quot;')}">${String(z.name).replace(/</g, '&lt;')} — ${money(z.fee)}${z.min ? (ar ? ` (حد أدنى ${money(z.min)})` : ` (min ${money(z.min)})`) : ''}</option>`).join('') +
         (cfg.pickup ? `<option value="${PICKUP}">🏬 ${ar ? 'استلام من المحل — بدون توصيل' : 'Pickup from the shop — no delivery fee'}</option>` : '');
       ['side', 'modal'].forEach(p => {
         const addr = document.getElementById(p + '-checkout-address');
@@ -1647,12 +1660,12 @@ const Storefront = (() => {
     if (address) msg += `📍 *العنوان:* ${address}\n`;
     msg += `-------------------------\n`;
     _cart.forEach(it => {
-      msg += `• ${it.name} (x${it.quantity}) - $${(it.price * it.quantity).toFixed(2)}\n`;
+      msg += `• ${it.name} (x${it.quantity}) - ${money((it.price * it.quantity))}\n`;
     });
     msg += `-------------------------\n`;
-    msg += `*المجموع:* $${subtotal.toFixed(2)}\n`;
-    msg += `*التوصيل:* $${deliveryFee.toFixed(2)}\n`;
-    msg += `*الإجمالي النهائي:* $${grandTotal.toFixed(2)}\n`;
+    msg += `*المجموع:* ${money(subtotal)}\n`;
+    msg += `*التوصيل:* ${money(deliveryFee)}\n`;
+    msg += `*الإجمالي النهائي:* ${money(grandTotal)}\n`;
 
     const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`;
     window.open(waUrl, '_blank');
@@ -1660,7 +1673,7 @@ const Storefront = (() => {
 
   function showSuccessModal(orderNum, total) {
     document.getElementById('success-order-number').textContent = orderNum;
-    document.getElementById('success-order-total').textContent = `$${total.toFixed(2)}`;
+    document.getElementById('success-order-total').textContent = `${money(total)}`;
     document.getElementById('success-modal').classList.add('open');
     // follow the order on its live status page
     const sheet = document.querySelector('#success-modal .modal-sheet');
@@ -2128,7 +2141,7 @@ const Storefront = (() => {
       resEl.innerHTML = orders.map(ord => {
         const rawStatus = (ord.order_status || ord.status || 'pending').toLowerCase();
         const st = statusMap[rawStatus] || statusMap['pending'];
-        const total = (parseFloat(ord.total) || parseFloat(ord.total_amount) || 0).toFixed(2);
+        const total = money(parseFloat(ord.total) || parseFloat(ord.total_amount) || 0);
         const dateStr = new Date(ord.created_at).toLocaleDateString('ar', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
 
         const itemsList = Array.isArray(ord.items) && ord.items.length > 0

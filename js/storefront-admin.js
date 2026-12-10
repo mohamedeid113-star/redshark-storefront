@@ -29,7 +29,19 @@ const Admin = (() => {
     return `${esc(text)} <a href="${esc(m[0])}" target="_blank" rel="noopener" style="font-weight:800;white-space:nowrap">🗺️ ${L('Open map', 'فتح الخريطة')}</a>`;
   };
   const num = (v, d = 0) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
-  const money = (v) => '$' + num(v).toFixed(2);
+  // Amounts are in the shop's main currency (tenant.currency from the POS): a shop that sells in
+  // Lebanese pounds used to see "$800000.00".
+  const isLbpShop = () => /^(LBP|LL|L\.L\.?|ل\.ل)$/i.test(String((S.tenant && S.tenant.currency) || '').trim());
+  const money = (v) => isLbpShop() ? Math.round(num(v)).toLocaleString('en-US') + ' ' + L('L.L.', 'ل.ل') : '$' + num(v).toFixed(2);
+  // the same amount in the other currency
+  const moneyAlt = (v) => { const r = num(S.tenant && S.tenant.currency_lbp_rate, 89500) || 89500; return isLbpShop() ? '$' + (num(v) / r).toFixed(2) : Math.round(num(v) * r).toLocaleString('en-US') + ' ' + L('LBP', 'ل.ل'); };
+  // "($)" in field labels becomes "(L.L.)" for a shop that sells in pounds
+  function applyCurrencyLabels() {
+    if (!isLbpShop()) return;
+    document.querySelectorAll('[data-en]').forEach(el => {
+      ['data-en', 'data-ar'].forEach(a => { const v = el.getAttribute(a); if (v && v.includes('($)')) el.setAttribute(a, v.split('($)').join(a === 'data-ar' ? '(ل.ل)' : '(L.L.)')); });
+    });
+  }
   const uid = () => Math.random().toString(36).slice(2, 10);
   const val = (id) => { const e = $(id); return e ? String(e.value || '').trim() : ''; };
   const setVal = (id, v) => { const e = $(id); if (e) e.value = v == null ? '' : v; };
@@ -197,6 +209,7 @@ const Admin = (() => {
     S.local = t.id === 'tenant-local-01';
     S.banner = parseJSON(t.banner_url);
     readBannerIntoState();
+    applyCurrencyLabels(); applyLang();
   }
   function readBannerIntoState() {
     const b = S.banner;
@@ -839,7 +852,7 @@ const Admin = (() => {
               <table class="order-items"><tbody>${items.map(it => `<tr><td>${esc(num(it.quantity || it.qty, 1))} × ${esc(itemName(it))}</td><td class="num">${money(num(it.total_price) || num(it.unit_price || it.price) * num(it.quantity || it.qty, 1))}</td></tr>`).join('')}
                 <tr><td style="border-top:1px dashed var(--line);padding-top:6px;color:var(--muted)">${L('Subtotal', 'المجموع')}</td><td class="num" style="border-top:1px dashed var(--line);padding-top:6px">${money(o.subtotal || (num(o.total) - num(o.delivery_fee)))}</td></tr>
                 <tr><td style="color:var(--muted)">${L('Delivery', 'التوصيل')}</td><td class="num">${money(o.delivery_fee)}</td></tr>
-                <tr><td><b>${L('Total', 'الإجمالي')}</b></td><td class="num"><b>${money(o.total)}</b><div class="order-meta">≈ ${Math.round(num(o.total) * lbp).toLocaleString()} ${L('LBP', 'ل.ل')}</div></td></tr>
+                <tr><td><b>${L('Total', 'الإجمالي')}</b></td><td class="num"><b>${money(o.total)}</b><div class="order-meta">≈ ${moneyAlt(o.total)}</div></td></tr>
               </tbody></table>
             </div>
           </div>
@@ -1352,7 +1365,7 @@ const Admin = (() => {
   function renderZones() {
     const box = $('dl-zones');
     if (!S.zones.length) { box.innerHTML = `<div class="hint" style="padding:4px 0 8px">${L('No delivery areas — the delivery fee above applies to everyone.', 'لا توجد مناطق — تُطبّق أجرة التوصيل أعلاه على الجميع.')}</div>`; return; }
-    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>${L('Area', 'المنطقة')}</th><th>${L('Fee ($)', 'الأجرة ($)')}</th><th>${L('Minimum ($)', 'الحد الأدنى ($)')}</th><th></th></tr></thead><tbody>${S.zones.map((z, i) => `<tr>
+    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>${L('Area', 'المنطقة')}</th><th>${isLbpShop() ? L('Fee (L.L.)', 'الأجرة (ل.ل)') : L('Fee ($)', 'الأجرة ($)')}</th><th>${isLbpShop() ? L('Minimum (L.L.)', 'الحد الأدنى (ل.ل)') : L('Minimum ($)', 'الحد الأدنى ($)')}</th><th></th></tr></thead><tbody>${S.zones.map((z, i) => `<tr>
       <td><input class="input" value="${esc(z.name)}" placeholder="${L('e.g. Hamra', 'مثال: الحمرا')}" oninput="Admin.setZone(${i},'name',this.value)"></td>
       <td style="width:130px"><input class="input ltr" type="number" step="0.25" min="0" value="${esc(z.fee)}" oninput="Admin.setZone(${i},'fee',this.value)"></td>
       <td style="width:130px"><input class="input ltr" type="number" step="0.5" min="0" value="${esc(z.min)}" oninput="Admin.setZone(${i},'min',this.value)"></td>
@@ -1408,7 +1421,7 @@ const Admin = (() => {
       if (ok && itemsOf(o).length) { cost += c; costKnown++; }
     });
     $('rp-sales').textContent = money(sales);
-    $('rp-sales-lbp').textContent = '≈ ' + Math.round(sales * rate).toLocaleString() + ' ' + L('LBP', 'ل.ل');
+    $('rp-sales-lbp').textContent = '≈ ' + moneyAlt(sales);
     $('rp-count').textContent = list.length;
     $('rp-count-sub').textContent = source === 'pos' ? L('shop sales', 'مبيعات المحل') : L(`${list.filter(o => o.order_status === 'completed').length} completed`, `${list.filter(o => o.order_status === 'completed').length} مكتمل`);
     $('rp-avg').textContent = money(list.length ? sales / list.length : 0);

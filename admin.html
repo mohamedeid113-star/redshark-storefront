@@ -220,7 +220,7 @@
     .toast.ok { background: var(--ok); color: #fff; }
     .savebar { position: sticky; bottom: 0; z-index: 15; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 12px 22px; display: none; align-items: center; gap: 10px; justify-content: flex-end; }
     .savebar.show { display: flex; }
-    .savebar span { margin-inline-end: auto; color: var(--warn); font-weight: 800; font-size: .86rem; }
+    .savebar > span { margin-inline-end: auto; color: var(--warn); font-weight: 800; font-size: .86rem; }
 
     @media (max-width: 960px) {
       .g4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -706,7 +706,7 @@
 
   <script src="js/supabase-client.js"></script>
   <script src="js/store-styles.js?v=1"></script>
-  <script src="js/storefront-admin.js?v=4.2"></script>
+  <script src="js/storefront-admin.js?v=4.3"></script>
 </body>
 
 </html>
