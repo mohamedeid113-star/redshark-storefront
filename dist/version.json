@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.175",
-  "build": 263,
-  "releaseDate": "2026-12-10",
-  "description": "Online store: prices now show in your shop's own currency. A shop that sells in Lebanese pounds sees 800,000 L.L. (with the dollar amount underneath) instead of $800000.00, on the products, cart, checkout, delivery fee, WhatsApp message, order status page and in the store manager. Shops that sell in dollars see no change. On a computer screen the products now show in several columns instead of two very wide cards (phones keep two columns). Store manager: the Save changes button text is readable again.",
+  "version": "1.4.176",
+  "build": 264,
+  "releaseDate": "2026-12-11",
+  "description": "Sales screen: when you scan the barcode of an item that is switched off (Inactive), the POS now says \"This item is switched off\" and shows the item, instead of \"Item not found\". This stops cashiers from adding the same item again under a wrong barcode. Admins and owners get a \"Turn on & add\" button that switches the item back on and adds it to the invoice in one tap. It also recognises a barcode that was scanned twice into one line.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
