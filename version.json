@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.177",
-  "build": 265,
+  "version": "1.4.178",
+  "build": 266,
   "releaseDate": "2026-12-15",
-  "description": "Sales report: new Category filter. Pick a category at the top of the Sales report to see every sale of that category, line by line, in the new Sales Lines tab (date, invoice, customer, item, quantity, price, discount, total, cost and profit), with the totals for that category only. All the other tabs, the total cards, Print and Export follow the chosen category too. Export now downloads exactly what is on screen (the chosen dates, branch and category) instead of every invoice ever made.",
+  "description": "Sales report export is now a real Excel file: shop name, report title, period, branch, category, a summary of total sales, discounts, cost, net profit and margin, then the full table with a TOTAL row. Arabic names show correctly, item codes and barcodes stay as text (no more 5.29E+12), and amounts are real numbers you can sum in Excel. Other CSV exports in the POS also open with correct Arabic in Excel now.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
