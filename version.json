@@ -1,8 +1,8 @@
 {
   "name": "Red Shark POS",
-  "version": "1.4.176",
-  "build": 264,
-  "releaseDate": "2026-12-11",
-  "description": "Sales screen: when you scan the barcode of an item that is switched off (Inactive), the POS now says \"This item is switched off\" and shows the item, instead of \"Item not found\". This stops cashiers from adding the same item again under a wrong barcode. Admins and owners get a \"Turn on & add\" button that switches the item back on and adds it to the invoice in one tap. It also recognises a barcode that was scanned twice into one line.",
+  "version": "1.4.177",
+  "build": 265,
+  "releaseDate": "2026-12-15",
+  "description": "Sales report: new Category filter. Pick a category at the top of the Sales report to see every sale of that category, line by line, in the new Sales Lines tab (date, invoice, customer, item, quantity, price, discount, total, cost and profit), with the totals for that category only. All the other tabs, the total cards, Print and Export follow the chosen category too. Export now downloads exactly what is on screen (the chosen dates, branch and category) instead of every invoice ever made.",
   "downloadUrl": "https://shop.redshark-ai.com/dist/update.zip"
 }
